@@ -98,6 +98,44 @@ def test_ce_plot_configuration():
 
     assert config.fig_size == 15
     assert config.ce_scatter_colormap == "hot"
+    assert config.ce_scatter_vmin is None
+    assert config.ce_scatter_vmax is None
+
+
+def test_plot_configuration_value_ranges_default():
+    """vmin / vmax keys are optional: older configuration files keep working."""
+    config = OverviewPlotConfiguration(
+        fig_size=10,
+        shift_colormap="viridis",
+        shift_auto_axes_limit=True,
+        shift_axes_limit=5.0,
+        theta_colormap="plasma",
+    )
+
+    assert config.shift_vmin is None
+    assert config.shift_vmax is None
+    assert config.theta_vmin == -180.0
+    assert config.theta_vmax == 180.0
+
+
+@pytest.mark.parametrize(
+    "factory",
+    [
+        lambda: OverviewPlotConfiguration(
+            10, "viridis", True, 5.0, "plasma", shift_vmin=3, shift_vmax=3
+        ),
+        lambda: OverviewPlotConfiguration(
+            10, "viridis", True, 5.0, "plasma", theta_vmin=90, theta_vmax=-90
+        ),
+        lambda: CEPlotConfiguration(
+            9, "jet", ce_scatter_vmin=5.0, ce_scatter_vmax=-5.0
+        ),
+    ],
+)
+def test_plot_configuration_rejects_empty_value_range(factory):
+    """A minimum not strictly below its maximum is a configuration error."""
+    with pytest.raises(ConfigurationError):
+        factory()
 
 
 def test_accuracy_analysis_configuration():
@@ -188,7 +226,9 @@ def test_processing_configuration_from_dict():
     assert config.klt_configuration.laplacian_kernel_size == 3
     assert config.klt_configuration.outliers_filtering is True
 
-    assert config.shift_image_processing_configuration.bias_correction_min_threshold == 5
+    assert (
+        config.shift_image_processing_configuration.bias_correction_min_threshold == 5
+    )
     assert config.accuracy_analysis_configuration.confidence_threshold == 0.95
 
     assert config.overview_plot_configuration.fig_size == 10
@@ -281,7 +321,9 @@ def test_processing_configuration_from_invalid_json():
         temp_file_path = f.name
 
     try:
-        with pytest.raises(ConfigurationError, match="is not a valid configuration file"):
+        with pytest.raises(
+            ConfigurationError, match="is not a valid configuration file"
+        ):
             ProcessingConfiguration.from_file(temp_file_path)
     finally:
         # Clean up: remove the temporary file

@@ -26,7 +26,11 @@
             "shift_colormap": "bone_r",
             "shift_auto_axes_limit": true,
             "shift_axes_limit": 2.0,
-            "theta_colormap": "twilight_shifted"
+            "theta_colormap": "twilight_shifted",
+            "shift_vmin": null,
+            "shift_vmax": null,
+            "theta_vmin": -180,
+            "theta_vmax": 180
         },
         "shift": {
             "fig_size": 12,
@@ -43,7 +47,9 @@
         },
         "ce": {
             "fig_size": 9,
-            "ce_scatter_colormap": "jet"
+            "ce_scatter_colormap": "jet",
+            "ce_scatter_vmin": null,
+            "ce_scatter_vmax": null
         }
     }
 }
