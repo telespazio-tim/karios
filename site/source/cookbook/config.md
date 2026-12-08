@@ -107,8 +107,8 @@ to keep the automatic behavior.
     "theta_vmax": 180
   },
   "ce": {
-    "ce_scatter_vmin": -50,
-    "ce_scatter_vmax": 30
+    "ce_scatter_vmin": -100,
+    "ce_scatter_vmax": 100
   }
 }
 ```
@@ -141,9 +141,10 @@ Values out of the range take the color of the nearest bound.
 right of the scatter share its axes and follow the same range.
 
 Here a few outliers, up to about 250 m away, set the default axes: the bulk of the key points and
-the 27.7 m CE90 circle fill only a small part of the plot. Limiting the axes to -50 m / 30 m
-shows the distribution of the key points around the mean displacement (-12.7 m easting,
--16.5 m northing) and its position against the CE90 circle. Statistics, CE90 and CE95 values
+the 27.7 m CE90 circle fill only a small part of the plot. Limiting the axes to -100 m / 100 m
+leaves the farthest outliers out of the view and shows the distribution of the key points around
+the mean displacement (-12.7 m easting, -16.5 m northing) and its position against the CE90
+circle. Statistics, CE90 and CE95 values
 are computed on all key points whatever the range.
 
 ![Circular error plot with default and configured axes limits](ce_value_ranges.png)
