@@ -2,7 +2,15 @@
 
 # Influence of settings
 
-This section presents the parameters that can be found and modified on the processing configuration_file.yaml file that can be added in the command line input (--conf). Otherwise, a default configuration file will be applied. These parameters are critical for the KLT matching and can greatly change the outputs.
+This section presents the parameters that can be found and modified on the processing configuration JSON file that can be added in the command line input (--conf). Otherwise, a default configuration file will be applied. These parameters are critical for the KLT matching and can greatly change the outputs.
+
+Each parameter comes with an example: KARIOS run on the same pair, a Landsat-8 B4 image
+(monitored) against a Sentinel-2 B04 image resampled to 30 m (reference), 3660 x 3660 pixels over
+La Crau (France), changing only that parameter in the default configuration. The key point maps
+show the matched key points over the monitored image, colored by radial error with the same scale
+for all maps; their titles give the number of matched key points, the CE90 and the processing
+time. These figures depend on the images: use them to see the direction of the effect of a
+parameter, not as values to expect on other data.
 
 ## 1. KLT parameters
 
@@ -14,6 +22,13 @@ With small values, features can be very close to each other which implies more c
 
 For larger values, features are more spread out. There will be fewer points, more spatially uniform coverage, which is good enough for global alignment and computational time, but less interesting for very fine local deformation.
 
+**Example.** From 10 (default) to 30 pixels, the detected corners drop from 20,000, the
+`maxCorners` limit, to 6,936 and the matched key points from 13,743 to 3,892, with a sparser
+but still even coverage, for a similar CE90. Down to 5 pixels, the corners stay limited to
+20,000 by `maxCorners`: only a few more of them get matched (14,794).
+
+![minDistance examples](setting_minDistance.png)
+
 ### 1.2 blocksize
 
 Size of the neighborhood (in pixels) used for computing the covariance matrix for corner detection.
@@ -22,11 +37,25 @@ With small values, the model will be sensitive to very fine details and noise wh
 
 For larger values, corners are more stable and less noisy, but it might miss very small features.
 
+**Example.** On these 30 m images, a larger neighborhood (31) matches more key points (14,507)
+than the default 15 (13,743) and a smaller one (5) fewer (12,110); the CE90 hardly changes.
+
+![blocksize examples](setting_blocksize.png)
+
 ### 1.3 maxCorners
 
 Maximum number of corners (features) to detect.
 
 Can be used to reduce the number of detected points for dense areas when computational power / processing time is an issue.
+
+The limit applies to each tile (see [tile_size](#17-tile_size)), not to the whole image.
+
+**Example.** 1,000 and 5,000 corners give 782 and 3,757 matched key points, against 13,743 with
+the default 20,000, for 7 s and 8 s instead of 12 s. The statistics stay close (CE90 26.3 m,
+27.1 m and 27.7 m): a few thousand points are enough for a global accuracy figure, many more
+are needed to map local deformations.
+
+![maxCorners examples](setting_maxCorners.png)
 
 ### 1.4 matching_winsize
 
@@ -36,6 +65,12 @@ With small windows, the process will be faster and precise when images are alrea
 
 For larger windows, the model will be able to handle large displacements between images, making it more robust when initial alignment is rough. But it gets more computationally expensive and can increase risk of mismatches if texture is repetitive.
 
+**Example.** Here, between two different sensors, the 11 pixels window loses half of the matches
+(6,710 key points, CE90 32.5 m), while the 51 pixels window matches more key points (17,578) with
+a lower CE90 (25.1 m) than the default 25 pixels, for the same processing time.
+
+![matching_winsize examples](setting_matching_winsize.png)
+
 ### 1.5 qualityLevel
 
 Threshold for selecting strong corners, expressed as a fraction of the best corner response (between 0 and 1).
@@ -44,9 +79,29 @@ With high values, only very strong corners are kept which provides fewer but mor
 
 With low values, there will be many more corners, including weak ones which could be provide noisy but denser outputs.
 
+**Example.** `qualityLevel` only matters when fewer corners than `maxCorners` pass its
+threshold. With the default `maxCorners` (20,000), 0.01, 0.1 and 0.3 give exactly the same
+results here: the 20,000 strongest corners all pass the threshold anyway. The maps below are
+made with `maxCorners` raised to 200,000: 0.01 and 0.1 still detect about the same number of
+corners (50,601 and 50,544), limited by `minDistance`, while 0.6 keeps 35,235 of them: the
+removed corners are mostly in poorly textured areas, such as the sea and the plain in the
+south-west.
+
+![qualityLevel examples](setting_qualityLevel.png)
+
 ### 1.6 xStart
 
 Horizontal offset (in pixels) from which to start processing in the image.
+
+The image is processed by columns of tiles (see [tile_size](#17-tile_size)), and the columns
+starting before `xStart` are skipped: the offset is rounded up to a multiple of `tile_size`.
+With the default `tile_size` (20,000), larger than most images, any `xStart` above 0 skips the
+whole image.
+
+**Example.** With 1,000 pixels tiles, `xStart` 2,000 skips the first two columns of tiles: no
+key point is matched left of x = 2,000.
+
+![xStart examples](setting_xStart.png)
 
 ### 1.7 tile_size
 
@@ -57,6 +112,13 @@ Large images can be too big to process fully, so this allows to process the imag
 Smaller tiles means less memory, but more edge effects and overhead.
 Larger tiles means better global context, but heavier on RAM.
 
+**Example.** As `maxCorners` applies to each tile, smaller tiles detect more corners in total:
+500 and 1,000 pixels tiles match 29,228 and 28,940 key points, against 13,743 with a single
+20,000 pixels tile. The extra points also land in poorly textured areas, such as the sea at the
+bottom, where most of them are wrong (yellow).
+
+![tile_size examples](setting_tile_size.png)
+
 ### 1.8 laplacian_kernel_size
 
 Kernel size for the Laplacian filter.
@@ -66,14 +128,27 @@ Used for edge enhancement, focus/texture measure and pre‑filtering before feat
 Smaller kernel will make the model more sensitive to fine edges and noise, whereas large kernels will give
 a smoother response and emphasize broader structures, better for high resolution imagery.
 
-### 1.9 outliers_filtering
+**Example.** On these 30 m images, the small kernel (3) matches more key points (15,674) with a
+lower CE90 (25.3 m) than the default 7 (13,743, 27.7 m), and the large kernel (15) fewer
+(9,588, 30.4 m).
 
-Kernel size for the Laplacian filter.
+![laplacian_kernel_size examples](setting_laplacian_kernel_size.png)
+
+### 1.9 outliers_filtering
 
 Whether to filter out mismatched or inconsistent feature matches after KLT tracking.
 
 When true, bad matches (e.g. due to occlusions, parallax, moving objects, repetitive patterns) are removed.
 When false, all matches are kept, including bad matches, which can be risky for the model.
+
+The filter iteratively removes the key points whose displacement is more than 3 standard
+deviations, or more than 20 pixels, away from the mean displacement.
+
+**Example.** The filter removes 672 of the 13,743 matched key points: all the outliers, up to
+about 250 m away, which set the axes of the circular error plot. The CE90 goes from 27.7 m to
+27.1 m.
+
+![outliers_filtering examples](setting_outliers_filtering.png)
 
 ## Accuracy analysis
 
@@ -84,6 +159,12 @@ A higher value will provide more relevant points with a high confidence value, w
 A lower value will take a lot of points in consideration which can include less relevant results but with nicer display.
 
 This value does not impact the tracking.
+
+**Example.** The matching gives 13,743 key points for the three values below. The statistics
+use all of them with 0.0 (CE90 28.2 m), 10,084 with the default 0.4 (CE90 27.7 m) and 2,909
+with 0.8 (CE90 26.9 m): a higher threshold removes most outliers from the circular error plot.
+
+![confidence_threshold examples](setting_confidence_threshold.png)
 
 (plot-value-ranges)=
 
