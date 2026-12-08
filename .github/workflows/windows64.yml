@@ -1,22 +1,28 @@
 name: Windows64 Tests
 
+# Tests only run when the code, its dependencies or this workflow change, not on docs
+# changes (README, site, CHANGELOG...).
 on:
   push:
     branches: [ '**' ]
-    paths-ignore:
-      - 'docs/**'
-      - '*.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
+    paths:
+      - 'karios/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'environment.yml'
+      - 'requirements_dev.txt'
+      - 'ci/**'
+      - '.github/workflows/windows64.yml'
   pull_request:
     branches: [ '**' ]
-    paths-ignore:
-      - 'docs/**'
-      - '*.md'
-      - 'LICENSE'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
+    paths:
+      - 'karios/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'environment.yml'
+      - 'requirements_dev.txt'
+      - 'ci/**'
+      - '.github/workflows/windows64.yml'
 
 permissions:
   contents: read
