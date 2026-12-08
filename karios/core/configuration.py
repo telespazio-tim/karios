@@ -36,6 +36,20 @@ from karios.core.errors import ConfigurationError
 LOGGER = logging.getLogger(__name__)
 
 
+def _check_limits(
+    min_name: str, min_value: Optional[float], max_name: str, max_value: Optional[float]
+) -> None:
+    """Reject a display range whose minimum is not strictly below its maximum.
+
+    Raises:
+        ConfigurationError: both bounds are set and min >= max
+    """
+    if min_value is not None and max_value is not None and min_value >= max_value:
+        raise ConfigurationError(
+            f"{min_name} ({min_value}) must be lower than {max_name} ({max_value})"
+        )
+
+
 @dataclass
 class KLTConfiguration:
     # disable lint for name in order to keep compatible with existing config
@@ -69,6 +83,29 @@ class OverviewPlotConfiguration:
     shift_auto_axes_limit: bool
     shift_axes_limit: float
     theta_colormap: str
+    shift_vmin: Optional[float] = None
+    """Radial error colorbar minimum. None: 0."""
+    shift_vmax: Optional[float] = None
+    """Radial error colorbar maximum. None: `shift_axes_limit`, or computed
+    when `shift_auto_axes_limit` is true."""
+    theta_vmin: float = -180.0
+    """Angle error colorbar minimum, in degrees."""
+    theta_vmax: float = 180.0
+    """Angle error colorbar maximum, in degrees."""
+
+    def __post_init__(self):
+        _check_limits(
+            "overview.shift_vmin",
+            self.shift_vmin,
+            "overview.shift_vmax",
+            self.shift_vmax,
+        )
+        _check_limits(
+            "overview.theta_vmin",
+            self.theta_vmin,
+            "overview.theta_vmax",
+            self.theta_vmax,
+        )
 
 
 @dataclass
@@ -98,6 +135,20 @@ class CEPlotConfiguration:
 
     fig_size: int
     ce_scatter_colormap: str
+    ce_scatter_vmin: Optional[float] = None
+    """Circular error scatter X and Y axes minimum, in plot unit (meter, or
+    pixel without resolution). None: symmetric limit computed from the data."""
+    ce_scatter_vmax: Optional[float] = None
+    """Circular error scatter X and Y axes maximum, in plot unit (meter, or
+    pixel without resolution). None: symmetric limit computed from the data."""
+
+    def __post_init__(self):
+        _check_limits(
+            "ce.ce_scatter_vmin",
+            self.ce_scatter_vmin,
+            "ce.ce_scatter_vmax",
+            self.ce_scatter_vmax,
+        )
 
 
 @dataclass
@@ -142,8 +193,12 @@ class ProcessingConfiguration:
         """Initialize Configuration class."""
         self.klt_configuration: Optional[KLTConfiguration] = None
         self.shift_image_processing_configuration: Optional[ShiftConfiguration] = None
-        self.accuracy_analysis_configuration: Optional[AccuracyAnalysisConfiguration] = None
-        self.image_downsampling_configuration: Optional[ImageDownsamplingConfiguration] = None
+        self.accuracy_analysis_configuration: Optional[
+            AccuracyAnalysisConfiguration
+        ] = None
+        self.image_downsampling_configuration: Optional[
+            ImageDownsamplingConfiguration
+        ] = None
         self.overview_plot_configuration: Optional[OverviewPlotConfiguration] = None
         self.shift_plot_configuration: Optional[ShiftPlotConfiguration] = None
         self.dem_plot_configuration: Optional[DemPlotConfiguration] = None
@@ -219,7 +274,9 @@ class ProcessingConfiguration:
         self.dem_plot_configuration = DemPlotConfiguration(
             **config_dict["plot_configuration"]["dem"]
         )
-        self.ce_plot_configuration = CEPlotConfiguration(**config_dict["plot_configuration"]["ce"])
+        self.ce_plot_configuration = CEPlotConfiguration(
+            **config_dict["plot_configuration"]["ce"]
+        )
         # Optional: absent from older configuration files, defaults apply.
         self.coverage_plot_configuration = CoveragePlotConfiguration(
             **config_dict["plot_configuration"].get("coverage", {})

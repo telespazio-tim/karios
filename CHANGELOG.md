@@ -4,6 +4,12 @@
 
 ### New features
 
+- **Configurable plot value ranges**: `plot_configuration.overview` gets `shift_vmin` /
+  `shift_vmax` for the radial error colorbar and `theta_vmin` / `theta_vmax` for the angle
+  error colorbar (still -180 / 180 by default), and `plot_configuration.ce` gets
+  `ce_scatter_vmin` / `ce_scatter_vmax` for the axes of the circular error scatter plot. All
+  are optional: older configuration files keep the previous behaviour. A minimum not below its
+  maximum is rejected when the configuration is loaded.
 - **Coarse-to-fine matching** (`--enable-coarse-to-fine`, off by default): descends the image pyramid explicitly instead of letting OpenCV recurse its own.
   Each level runs without internal recursion and passes down a displacement field fitted to
   that level's reliable points, so key points near data edges inherit a usable starting guess

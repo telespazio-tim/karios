@@ -473,6 +473,11 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
 - `shift_auto_axes_limit` : auto compute KP shift error colorbar scale
 - `shift_axes_limit` : KP shift error colorbar maximum limit, N/A if `shift_auto_axes_limit` is `true`
 - `theta_colormap` : matplotlib color map name for the KP theta error scatter plot
+- `shift_vmin` : KP shift error colorbar minimum, `null` (default) for 0
+- `shift_vmax` : KP shift error colorbar maximum, `null` (default) for `shift_axes_limit`, or the
+  computed limit when `shift_auto_axes_limit` is `true`. Takes precedence over both
+- `theta_vmin` : KP theta error colorbar minimum in degrees, default `-180`
+- `theta_vmax` : KP theta error colorbar maximum in degrees, default `180`
 
 #### `plot_configuration.shift` (shift by row/col group plot parameters)
 
@@ -493,6 +498,10 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
 
 - `fig_size` : Height size of the generated figure in inches, width is 5/3 of the height
 - `ce_scatter_colormap` : matplotlib color map name for the KP shift density scatter plot
+- `ce_scatter_vmin` : minimum of both axes of the circular error scatter plot, in meter (pixel
+  when the resolution is unknown), `null` (default) for a symmetric limit computed from the data
+- `ce_scatter_vmax` : maximum of both axes of the circular error scatter plot, same unit,
+  `null` (default) for a symmetric limit computed from the data
 
 #### `plot_configuration.coverage` (Key point coverage plot parameters, `--debug` only)
 
