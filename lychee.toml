@@ -23,4 +23,6 @@ exclude = [
     # MyST cross-reference targets `(rd-NN)=` of site/source/references.md, resolved by
     # Sphinx, not files.
     '^file://.*/site/source/.*rd-\d+$',
+    # Answers 405 to GitHub hosted runners only (200 elsewhere, whatever the user agent).
+    '^https://ceos\.org/',
 ]
