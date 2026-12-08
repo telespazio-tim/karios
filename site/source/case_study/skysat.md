@@ -5,7 +5,7 @@
 ## Introduction
 
 The KARIOS tool can be used for matching images from different sensor types, in the herein page the Geometric Registration of a Skysat image against a reference LIDAR image is reported.
- 
+
 This use case shows that KARIOS intermediate results should be carefully checked in order to define the most appropriate matching configuration (input parameters). Futhermore, beside configuration, image pre processing is also required.
 
 ## 1. Initial results
@@ -18,18 +18,21 @@ The two images are first compared without any preprocessing, with a basic config
 
 Geometric errors overview - Skysat / USGS LiDAR before opimization
 ```
+
 ```{figure} 02_dx_sk_before.png
 :name: dx
 :width: 600px
 
 DX pixel shift (mean/STD) - Skysat / USGS LiDAR before opimization
 ```
+
 ```{figure} 03_dy_sk_before.png
 :name: dy
 :width: 600px
 
 DY pixel shift (mean/STD) - Skysat / USGS LiDAR before opimization
 ```
+
 ```{figure} 04_ce_sk_before.png
 :name: ce
 :width: 600px
@@ -65,6 +68,7 @@ image corners can be matched :
 
 Computed laplacian - Skysat / USGS LiDAR before opimization
 ```
+
 In case the of Skysat (on the left) and LIDAR (on the right), significant differences are observed. In the LIDAR image, edges are
 very sharp compared to the ones in Skysat image, which are more blurred. Both images are also quite noisy.
 
@@ -78,7 +82,9 @@ get more comparable Laplacian image set​. The laplacian kernel size can also b
 Computed laplacian - Skysat / USGS LiDAR after opimization
 
 ```
+
 As observed visually, the best configuration is to have:
+
 * Gaussian kernel size = 17​
 * Laplacian kernal size = 13​
 
@@ -90,18 +96,21 @@ Nevertheless, the KARIOS results show that the algorithm still does not captures
 
 Geometric errors overview - Skysat / USGS LiDAR after laplacian opimization
 ```
+
 ```{figure} 02_dx_filter.png
 :name: 02_dx_filter
 :width: 600px
 
 DX pixel shift (mean/STD) - Skysat / USGS LiDAR after laplacian opimization
 ```
+
 ```{figure} 03_dy_filter.png
 :name: 03_dy_filter
 :width: 600px
 
 DY pixel shift (mean/STD) - Skysat / USGS LiDAR after laplacian opimization
 ```
+
 ```{figure} 04_ce_filter.png
 :name: 04_ce_filter
 :width: 600px
@@ -111,13 +120,12 @@ Geometric errors distribution - Skysat / USGS LiDAR after laplacian opimization
 
 ## 3. Downsampling
 
-
 A second option consists in sampling the images to a lower spatial resolution, e.g 3.0 m pixel
 spacing (the original resolution was 0.5 m)
 
 Indeed, KARIOS matching does not work at full resolution​ because of image quality issue​s, spatial resolution differences​ and geometric deformations.
 
-Downsampling gives a smaller and more simple laplacian : 
+Downsampling gives a smaller and more simple laplacian :
 
 ```{figure} lap_3m.png
 :name: lap_3m
@@ -129,6 +137,7 @@ Computed laplacian - Skysat / USGS LiDAR at 3 meters
 ```{warning}
 This comparison shows the whole product, where previous laplacians were on a small part of the image.
 ```
+
 This provides the following KARIOS results :
 
 ```{figure} 01_overview_3m.png
@@ -137,18 +146,21 @@ This provides the following KARIOS results :
 
 Geometric errors overview - Skysat / USGS LiDAR at 3 meters
 ```
+
 ```{figure} 02_dx_3m.png
 :name: 02_dx_3m
 :width: 600px
 
 DX pixel shift (mean/STD) - Skysat / USGS LiDAR at 3 meters
 ```
+
 ```{figure} 03_dy_3m.png
 :name: 03_dy_3m
 :width: 600px
 
 DY pixel shift (mean/STD) - Skysat / USGS LiDAR at 3 meters
 ```
+
 ```{figure} 04_ce_3m.png
 :name: 04_ce_3m
 :width: 600px

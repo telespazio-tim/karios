@@ -13,7 +13,7 @@ KARIOS is a Python application for which you need a dedicated conda environnemen
 Get KARIOS:
 
 Download KARIOS sources [from github](https://github.com/telespazio-tim/karios/releases)
-or clone the KARIOS github repository: 
+or clone the KARIOS github repository:
 
 ```shell
 git clone https://github.com/telespazio-tim/karios.git
@@ -37,13 +37,13 @@ If the following error message  `CondaValueError: prefix already exists: <PATH_T
 conda env update -f environment.yml --prune
 ```
 
-2. **Activate the environment:**
+1. **Activate the environment:**
 
 ```bash
 conda activate karios
 ```
 
-3. **Install KARIOS**
+1. **Install KARIOS**
 
 ```bash
 pip install .
@@ -80,6 +80,7 @@ conda activate karios
 ### Input Requirements and recommendations
 
 KARIOS takes as inputs:
+
 - **Monitored image** (mandatory): The image to analyze for shifts/changes
 - **Reference image** (mandatory): The stable reference image for comparison
 - **Mask file** (optional): Exclude pixels from matching (co-registered the monitored image, having byte values, 0 are excluded while 1 are considered has valid for process)
@@ -219,6 +220,7 @@ The processing configuration defines algorithm parameters and is loaded from JSO
   ```
 
 This configuration includes:
+
 - **KLT matching parameters**: Corner detection, window sizes, quality thresholds.
 - **Accuracy analysis settings**: Confidence thresholds for statistical calculations.  
 - **Plot configurations**: Figure sizes, color maps, axis limits.
@@ -246,7 +248,7 @@ When using the CLI, runtime configuration is automatically created from command-
   - `maxLevel`: Pyramid depth used when matching. Deeper pyramids capture larger displacements but, in the default matching mode, erode matching inward from every data edge.
     Matching mode itself is a runtime switch, not a configuration key: see the `--enable-coarse-to-fine` CLI option.
 
-Refer to section [KLT param leverage](#klt-param-leverage) for details.
+Refer to section [KLT parameters leverage](#klt-parameters-leverage) for details.
 
 - `processing_configuration.accuracy_analysis`
   - `confidence_threshold`: Minimum confidence score for statistical analysis. If `None`, not applied.
@@ -327,6 +329,7 @@ KARIOS generates a CSV file containing all key points detected by the KLT matche
 | `zncc_score` | Zero-mean Normalized Cross-Correlation score | -1.0 to 1.0 | Optional: only if large shift detection is disabled |
 
 **Notes:**
+
 - The CSV uses semicolon (`;`) as separator.
 - `zncc_score` is only computed for a selection of key points with KLT score above the confidence threshold.
 - `zncc_score` provides additional matching quality assessment using normalized cross-correlation.
@@ -379,6 +382,7 @@ When input images are georeferenced, KARIOS generates a GeoJSON file (`kp_delta.
 | `zncc_score` | Cross-correlation score | -1.0 to 1.0 | Optional, can be `null` |
 
 **Coordinate System:**
+
 - Point coordinates are in the same coordinate reference system as the input images.
 - Coordinates are transformed from pixel space to geographic space using the image's geotransform.
 - The CRS is specified in the `crs` object using the EPSG code from the reference image.
@@ -400,7 +404,7 @@ karios process monitored.tif reference.tif --generate-kp-chips
 
 ### Output Structure
 
-```
+```text
 results/
 └── chips/
     ├── {monitored_filename}/
@@ -426,6 +430,7 @@ results/
 | `*_chips.vrt` | Virtual raster mosaics for easy visualization in GIS software |
 
 :::{note}
+
 - Chips near image boundaries are automatically excluded.
 - Coordinate pairs (x,y) in filenames refer to the key point location in the reference image.
 - Chips are extracted at the detected displacement location in the monitored image.
@@ -456,9 +461,9 @@ For example, for an image of 20000 x 15000 pixels, you should consider a `tile_s
 
 This output uses box plot to show statistics of KP on altitudes groups.
 
-_The box extends from the first quartile (Q1) to the third quartile (Q3) of the data, with a line at the median. The whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range (IQR) from the box. Flier points are those past the end of the whiskers. See [Box plot documentation [RD-12]](rd-12) for reference._
+*The box extends from the first quartile (Q1) to the third quartile (Q3) of the data, with a line at the median. The whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range (IQR) from the box. Flier points are those past the end of the whiskers. See [Box plot documentation [RD-12]](rd-12) for reference.*
 
-```
+```text
      Q1-1.5IQR   Q1   median  Q3   Q3+1.5IQR
                   |-----:-----|
   o      |--------|     :     |--------|    o  o
@@ -466,7 +471,6 @@ _The box extends from the first quartile (Q1) to the third quartile (Q3) of the 
 flier             <----------->            fliers
                        IQR
 ```
-
 
 ## Input Data Relationships
 
@@ -499,11 +503,12 @@ Understanding how input files relate to each other:
 
 #### Image Compatibility Errors
 
-```
+```text
 KariosException: Monitored image geo info not compatible with reference image
 ```
 
 **Solution**: Ensure both images have:
+
 - Same coordinate system (EPSG code)
 - Same pixel resolution
 - Same geographic extent
@@ -511,7 +516,7 @@ KariosException: Monitored image geo info not compatible with reference image
 
 #### Mask or DEM Compatibility Errors
 
-```
+```text
 KariosException: Mask geo info not compatible with monitored image
 ```
 
@@ -583,5 +588,6 @@ karios process monitored.tif reference.tif --resume --out ./existing_results
 ```
 
 **Requirements**:
+
 - Previous KLT CSV results must exist in output directory
 - Same images pair and configuration

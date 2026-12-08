@@ -5,7 +5,7 @@
 ## Introduction
 
 The KARIOS tool can be easily integrated into a more complex geometric calibration processing.
- 
+
 This is what has been proposed as prototype in the context of PROBA-1/CHRIS Heritage Mission (ESA/ QA4EO 2 project) [RD-10](rd-10).
 With the objective of creating a multi-temporal dataset, achieving a good registration of input PROBA-1 images against a reference map is mandatory.
 
@@ -13,7 +13,7 @@ There were several concerns regarding geometric quality of PROBA-1 images.
 The a priori geolocation accuracy of input image is rarely below 5.0 km and cannot be improved due to missing telemetry.
 Input images are generally strongly distorted.
 
-The general process is summarized in this chart : 
+The general process is summarized in this chart :
 
 ```{figure} chris.png
 :name: chris
@@ -33,16 +33,17 @@ With an ORB matching process, translation, scale and rotation values are estimat
 
 CHRIS Template Matching (left) and comparison with S2 (right)
 ```
+
 ```{figure} align.png
 :name: align
 :width: 600px
 
 Alignment of the template over the reference
 ```
- 
+
 ## 2. High Resolution KARIOS matching
 
-Now that the image is aligned with the reference, KARIOS can be performed, initially at native resolution (18m) : 
+Now that the image is aligned with the reference, KARIOS can be performed, initially at native resolution (18m) :
 
 ```{figure} spain_18_before.png
 :name: spain_18_before
@@ -96,7 +97,7 @@ Geometric errors overview - CHRIS / S2 LiDAR after TPS correction (18m)
 Geometric errors distribution - CHRIS / S2 LiDAR after TPS correction (18m)
 ```
 
-The RMSE has been reduced, but the final matching could be improved. A second TPS correction process can be applied to the result image : 
+The RMSE has been reduced, but the final matching could be improved. A second TPS correction process can be applied to the result image :
 
 ```{figure} spain_18_after_2.png
 :name: spain_18_after_2

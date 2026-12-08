@@ -4,6 +4,21 @@ repos:
   hooks:
    - id: fix-encoding-pragma
    - id: check-docstring-first
+- repo: https://github.com/DavidAnson/markdownlint-cli2
+  # Keep in step with the markdownlint-cli2 bundled by the action in
+  # .github/workflows/markdown-lint.yml. Rules: .markdownlint-cli2.yaml
+  rev: v0.24.2
+  hooks:
+    - id: markdownlint-cli2
+- repo: https://github.com/lycheeverse/lychee
+  # Keep in step with lycheeVersion in .github/workflows/links.yml. Options: lychee.toml
+  rev: lychee-v0.24.2
+  hooks:
+    - id: lychee
+      # Offline: local files and anchors only, a remote site being down never blocks a commit.
+      # External URLs are checked by the CI.
+      args: ["--offline"]
+      types: [markdown]
 - repo: https://github.com/johann-petrak/licenseheaders.git
   rev: '8e2d6f944aea639d62c8d26cd99dab4003c3904d'
   hooks:

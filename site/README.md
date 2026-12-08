@@ -1,12 +1,14 @@
 # About KARIOS website
 
-The KARIOS website is built thanks to [**sphinx**](https://www.sphinx-doc.org/) and uses: 
+The KARIOS website is built thanks to [**sphinx**](https://www.sphinx-doc.org/) and uses:
+
 - [`pydata_sphinx_theme`](https://pydata-sphinx-theme.readthedocs.io/) for theme
 - [`myst_parser`](https://myst-parser.readthedocs.io/) extension for markdown support
 - [`sphinx_design`](https://sphinx-design.readthedocs.io/) for grid and cards
 - [`sphinxcontrib-images`](https://github.com/sphinx-contrib/images) extension for image directives
 
-Some extensions of myst are used : 
+Some extensions of myst are used :
+
 - `fieldlist` for sphinx metadata field in Markdown
 - `colon_fence` for sphinx_design grid in Markdown
 
@@ -16,7 +18,7 @@ Most of the pages are written in Markdown, except the home page which is in reSt
 
 Nevertheless, the pages written in Markdown may contain some reStructuredText directive written using [MyST directive syntax](https://myst-parser.readthedocs.io/en/latest/syntax/roles-and-directives.html#directives-a-block-level-extension-point).
 
-> There is a workaround for https://github.com/pydata/pydata-sphinx-theme/issues/1662 to hide left sidebar on some pages in `source/conf.py`. See attribute `html_sidebars` in [`source/conf.py`](source/conf.py).
+> There is a workaround for <https://github.com/pydata/pydata-sphinx-theme/issues/1662> to hide left sidebar on some pages in `source/conf.py`. See attribute `html_sidebars` in [`source/conf.py`](source/conf.py).
 
 ## Build the KARIOS website
 
@@ -26,7 +28,7 @@ Install sphinx and dependencies in **your KARIOS conda environment**.
 
 Your KARIOS conda environment **MUST** be activated.
 
-From the `site` folder run : 
+From the `site` folder run :
 
 ```console
 conda install -n karios -c conda-forge --file requirements.txt
@@ -47,18 +49,18 @@ The result is located in a folder named `build/html`
 Open `build/html/index.html` in a web browser to see the result.
 
 > **IMPORTANT**
-> 
+>
 > :warning: Do not change `site/.gitignore`
-> 
+>
 > :warning: Do not add/commit the `build` folder
 
 ## Deployment
 
-The KARIOS website is automatically deployed to github pages : https://telespazio-tim.github.io/karios/
+The KARIOS website is automatically deployed to github pages : <https://telespazio-tim.github.io/karios/>
 
 This is driven by the github workflow defined in [.github/workflows/site.yml](../.github/workflows/site.yml)
 
-The deployment workflow is inspired by https://coderefinery.github.io/documentation/gh_workflow/
+The deployment workflow is inspired by <https://coderefinery.github.io/documentation/gh_workflow/>
 
 ## Site structure and editing
 
@@ -66,7 +68,8 @@ The deployment workflow is inspired by https://coderefinery.github.io/documentat
 
 The home page main file is [`source/index.rst`](source/index.rst), and it is (the only one) witten in reStructuredText.
 
-This file defines the structure of the home page by: 
+This file defines the structure of the home page by:
+
 - defining a few css styles
 - including the banner image
 - defining menu with toctree directive, to access to the other main sections of the KARIOS website
@@ -80,7 +83,7 @@ Create a markdown file in the folder `source/cookbook`, example `my_page.md`, **
 
 The first level title is used by the `toctree` directive in the main cookbook section file `source/cookbook/index.md` (see [below](#update-cookbook-index)) in order to fill the section navigation of the Cookbook section of the site.
 
-File content sample: 
+File content sample:
 
 ```markdown
 # First level title
@@ -105,7 +108,7 @@ Save the file, and verify by regenerating the KARIOS website with `make clean &&
 
 #### Create a case study page
 
-Create a markdown file in the folder `source/case_study`, example `my_new_case_study.md`, following this template: 
+Create a markdown file in the folder `source/case_study`, example `my_new_case_study.md`, following this template:
 
 ```markdown
 (key)=
@@ -119,7 +122,7 @@ Change `key` by something referencing the case study, example: `my_case`
 
 > the key must be unique across all pages in the section
 
-The first level title is used by the `toctree` directive in the main case studies section file `source/case_study/index.md` (see [bellow](#update-case-study-index)) in order to fill the section navigation of the Case studies section of the site.
+The first level title is used by the `toctree` directive in the main case studies section file `source/case_study/index.md` (see [Update case studies index](#update-case-studies-index) below) in order to fill the section navigation of the Case studies section of the site.
 
 Example
 
@@ -158,7 +161,7 @@ Content of the card
 - Update `Content of the card` by a quick summary of the case study.
 - Update the commented lines `<!-- item XX+1 -->` and `<!-- EO item XX+1 -->` to highlight the start and the end of the grid item that represent the card.
 
-Example with sample of previous paragraph: 
+Example with sample of previous paragraph:
 
 ```markdown
 <!-- item 4 -->

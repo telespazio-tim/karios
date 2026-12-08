@@ -30,6 +30,9 @@ exclude_patterns = []
 todo_include_todos = True
 
 myst_enable_extensions = ["fieldlist", "colon_fence"]
+# Anchors for headings down to level 4, so `[text](#heading-slug)` links work in the site as
+# they do on GitHub.
+myst_heading_anchors = 4
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output

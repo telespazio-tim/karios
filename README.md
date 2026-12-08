@@ -43,6 +43,7 @@ Furthermore, KARIOS analyses displacements between the two input image grids in 
 ![Geometric distortion analysis report](docs/images/disparity_map.PNG)
 
 The geometric accuracy report includes the following accuracy metrics, in both directions when relevant:
+
 - Root Mean Square Error
 - Minimum / Maximum Error
 - Mean Error
@@ -88,7 +89,7 @@ cd karios
    ```
 
    If the following error message  `CondaValueError: prefix already exists: <PATH_TO_CONDA_DIR>/envs/karios` appears, that means you already have a `karios` conda environment.
-   
+
    **Update it** with following command:
 
    ```bash
@@ -142,6 +143,7 @@ conda activate karios
 ### Input Requirements and recommendations
 
 KARIOS takes as inputs:
+
 - **Monitored image** (mandatory): The image to analyze for shifts/changes
 - **Reference image** (mandatory): The stable reference image for comparison
 - **Mask file** (optional): Exclude pixels from matching (co-registered the monitored image, having byte values, 0 are excluded while 1 are considered has valid for process)
@@ -398,6 +400,7 @@ KARIOS uses two types of configurations:
 The processing configuration defines algorithm parameters and is loaded from JSON files. The default configuration is located in [karios/configuration/processing_configuration.json](karios/configuration/processing_configuration.json).
 
 This configuration includes:
+
 - **KLT matching parameters**: Corner detection, window sizes, quality thresholds
 - **Accuracy analysis settings**: Confidence thresholds for statistical calculations  
 - **Plot configurations**: Figure sizes, color maps, axis limits
@@ -430,9 +433,11 @@ When using the CLI, runtime configuration is automatically created from command-
 ### Parameter Details
 
 #### `processing_configuration.shift_image_processing` (Large Shift Matching processing parameters)
+
 - `bias_correction_min_threshold`: Pixel threshold for applying large shift correction
 
 #### `processing_configuration.klt_matching` (Matching processing parameters)
+
 - `xStart`: X margin to skip during matching
 - `tile_size`: Tile size for memory-efficient processing
 - `laplacian_kernel_size`: Aperture size for Laplacian filtering
@@ -456,6 +461,7 @@ reference image, as described by the OpenCV documentation goodFeaturesToTrack, a
 Refer to section [KLT param leverage](#klt-param-leverage) for details
 
 #### `processing_configuration.accuracy_analysis`
+
 - `confidence_threshold`: Minimum confidence score for statistical analysis. If `None`, not applied.
 
 Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots control figure sizes, color maps, and axis limits.
@@ -484,10 +490,12 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
 - `histo_mean_bin_size`: KP altitude histogram bin size (altitude ranges size)
 
 #### `plot_configuration.ce` (Circular error plot parameters)
+
 - `fig_size` : Height size of the generated figure in inches, width is 5/3 of the height
 - `ce_scatter_colormap` : matplotlib color map name for the KP shift density scatter plot
 
 #### `plot_configuration.coverage` (Key point coverage plot parameters, `--debug` only)
+
 - `fig_size` : Height size of the generated figure in inches
 - `grid_size` : number of grid cells along each axis used to bin key points for the
   density and quality maps
@@ -615,6 +623,7 @@ KARIOS generates a CSV file containing all key points detected by the KLT matche
 | `zncc_score` | Zero-mean Normalized Cross-Correlation score | -1.0 to 1.0 | Optional: only if large shift detection is disabled |
 
 **Notes:**
+
 - The CSV uses semicolon (`;`) as separator
 - `zncc_score` is only computed for a selection of key points with KLT score above the confidence threshold
 - `zncc_score` provides additional matching quality assessment using normalized cross-correlation
@@ -667,6 +676,7 @@ When input images are georeferenced, KARIOS generates a GeoJSON file (`kp_delta.
 | `zncc_score` | Cross-correlation score | -1.0 to 1.0 | Optional, can be `null` |
 
 **Coordinate System:**
+
 - Point coordinates are in the same coordinate reference system as the input images
 - Coordinates are transformed from pixel space to geographic space using the image's geotransform
 - The CRS is specified in the `crs` object using the EPSG code from the reference image
@@ -688,7 +698,7 @@ karios process monitored.tif reference.tif --generate-kp-chips
 
 ### Output Structure
 
-```
+```text
 results/
 └── chips/
     ├── {monitored_filename}/
@@ -714,6 +724,7 @@ results/
 | `*_chips.vrt` | Virtual raster mosaics for easy visualization in GIS software |
 
 **Notes:**
+
 - Chips near image boundaries are automatically excluded
 - Coordinate pairs (x,y) in filenames refer to the key point location in the reference image
 - Chips are extracted at the detected displacement location in the monitored image
@@ -773,9 +784,9 @@ and no additional memory.
 
 This output uses box plot to show statistics of KP on altitudes groups.
 
-_The box extends from the first quartile (Q1) to the third quartile (Q3) of the data, with a line at the median. The whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range (IQR) from the box. Flier points are those past the end of the whiskers. See https://en.wikipedia.org/wiki/Box_plot for reference._
+*The box extends from the first quartile (Q1) to the third quartile (Q3) of the data, with a line at the median. The whiskers extend from the box to the farthest data point lying within 1.5x the inter-quartile range (IQR) from the box. Flier points are those past the end of the whiskers. See <https://en.wikipedia.org/wiki/Box_plot> for reference.*
 
-```
+```text
      Q1-1.5IQR   Q1   median  Q3   Q3+1.5IQR
                   |-----:-----|
   o      |--------|     :     |--------|    o  o
@@ -784,7 +795,7 @@ flier             <----------->            fliers
                        IQR
 ```
 
-> credits https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.boxplot.html
+> credits <https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.boxplot.html>
 
 ## Input Data Relationships
 
@@ -817,11 +828,12 @@ Understanding how input files relate to each other:
 
 #### Image Compatibility Errors
 
-```
+```text
 KariosException: Monitored image geo info not compatible with reference image
 ```
 
 **Solution**: Ensure both images have:
+
 - Same coordinate system (EPSG code)
 - Same pixel resolution
 - Same geographic extent
@@ -829,7 +841,7 @@ KariosException: Monitored image geo info not compatible with reference image
 
 #### Mask or DEM Compatibility Errors
 
-```
+```text
 KariosException: Mask geo info not compatible with monitored image
 ```
 
@@ -837,7 +849,7 @@ KariosException: Mask geo info not compatible with monitored image
 
 #### Unreliable Matching Confidence
 
-```
+```text
 Matching confidence: UNRELIABLE (0 %)
 ```
 
@@ -934,12 +946,13 @@ karios process monitored.tif reference.tif --resume --out ./existing_results
 ```
 
 **Requirements**:
+
 - Previous KLT CSV results must exist in output directory
 - Same images pair and configuration
 
 ## Additionnal Documentation
 
-[Software User Manual](https://github.com/telespazio-tim/karios/blob/telespazio-tim-add-sum/docs/EDAP%2B.SUM.001_0.1%20KARIOS%20User%20Manual%20v.2.0_FINAL.pdf)
+[Software User Manual](docs/EDAP%2B.SUM.001_0.1%20KARIOS%20User%20Manual%20v.2.0_FINAL.pdf)
 
 ## License
 

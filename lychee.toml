@@ -1,0 +1,26 @@
+# lychee link checker configuration, used by the pre-commit hook (offline: local files and
+# anchors only) and the "Links" workflow (external URLs too).
+# Options: https://github.com/lycheeverse/lychee/blob/master/lychee.example.toml
+
+no_progress = true
+
+# Check `#section` anchors, in local Markdown files and remote pages.
+include_fragments = "anchor-only"
+
+# The site cross-references its pages without extension (`[References](references)`).
+fallback_extensions = ["md"]
+
+# Rate limited answers are not broken links.
+accept = ["200..=299", "429"]
+max_retries = 3
+timeout = 30
+
+exclude_path = [
+    "(^|/)site/build/",
+]
+
+exclude = [
+    # MyST cross-reference targets `(rd-NN)=` of site/source/references.md, resolved by
+    # Sphinx, not files.
+    '^file://.*/site/source/.*rd-\d+$',
+]

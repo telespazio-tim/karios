@@ -38,5 +38,3 @@ Understand the influence of KARIOS parameters
 <!-- EO item 2 -->
 ::::
 <!-- EO Grid -->
-
-
