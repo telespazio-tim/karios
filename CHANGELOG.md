@@ -166,6 +166,17 @@
   - drops the equal-size input constraint;
   - renders the warped monitored image onto the reference's pixel grid so both outputs share a geotransform.
 
+### CI/CD
+
+- **Markdown linter**: `markdownlint-cli2` checks every Markdown file (README, CHANGELOG, site
+  sources...) in a pre-commit hook and in the new *Markdown Lint* workflow, with the rules set in
+  `.markdownlint-cli2.yaml`. Existing files were fixed accordingly.
+- **Link checker**: `lychee` checks the links of every Markdown file, local files and anchors in a
+  pre-commit hook, external URLs too in the new *Links* workflow (also run weekly). Fixed the
+  broken links found: the README *Software User Manual* link, pointing to a deleted branch, the
+  four images of the site home page (`.PNG` files referenced as `.png`), and the heading anchors
+  of the site quickstart (`myst_heading_anchors`).
+
 ## 2.1.1 [20260218]
 
 ### Fix
@@ -176,6 +187,7 @@
 - **Update deps** - General dependency updates
 
 ## CI/CD
+
 - **Add unit tests for KLT matcher, LargeOffsetMatcher, and ZNCC service** - Extensive unit test coverage for matcher components
 - **Add e2e test**
 - **Create GitHub Actions workflows for Ubuntu and Windows64** - Add CI support for both platforms

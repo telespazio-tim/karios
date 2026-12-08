@@ -79,6 +79,7 @@ Phisat-2 geolocation correction using karios align
 ```{note}
 Coming soon
 ```
+
 :::
 ::::
 
@@ -93,6 +94,7 @@ Coming soon
 ```{note}
 Coming soon
 ```
+
 :::
 ::::
 <!-- EO item 5 -->

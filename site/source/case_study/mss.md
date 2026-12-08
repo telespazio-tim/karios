@@ -44,6 +44,7 @@ The poly-harmonic splines are a linear combination of RBFs plus a 2nd degree pol
 :width: 300px
 
 ```
+
 Where :
 
 * N represents the total number of cells
@@ -53,7 +54,7 @@ Where :
 * The model is calibrated by using reference GCP set (control point) defined for every cell (ci)
 * Cells are selected into input images, the number / dimension of cells play an important role in the final result.
 
-The following chart summarizes the RBF chain : 
+The following chart summarizes the RBF chain :
 
 ```{figure} rbf.png
 :name: rbf
@@ -79,18 +80,21 @@ These plots show the difference between the KARIOS results before and after the 
 
 Geometric errors overview - Landsat MSS / S2 (South of France)
 ```
+
 ```{figure} toulousemss2.png
 :name: toulousemss2
 :width: 600px
 
 DY pixel shift (mean/STD) - Landsat MSS / S2 (South of France)
 ```
+
 ```{figure} toulousemss3.png
 :name: toulousemss3
 :width: 600px
 
 Geometric errors distribution - Landsat MSS / S2 (South of France)
 ```
+
 ```{figure} toulousemss4.png
 :name: toulousemss4
 :width: 600px
@@ -106,18 +110,21 @@ Radial error shift by altitude distribution - Landsat MSS / S2 (South of France)
 
 Geometric errors overview - Landsat MSS / S2 (Greenland)
 ```
+
 ```{figure} greenland2.png
 :name: greenland2
 :width: 600px
 
 DY pixel shift (mean/STD) - Landsat MSS / S2 (Greenland)
 ```
+
 ```{figure} greenland3.png
 :name: greenland3
 :width: 600px
 
 Geometric errors distribution - Landsat MSS / S2 (Greenland)
 ```
+
 ```{figure} greenland4.png
 :name: greenland4
 :width: 600px
@@ -133,18 +140,21 @@ Radial error shift by altitude distribution - Landsat MSS / S2 (Greenland)
 
 Geometric errors overview - Landsat MSS / S2 (Poland)
 ```
+
 ```{figure} poland2.png
 :name: poland2
 :width: 600px
 
 DY pixel shift (mean/STD) - Landsat MSS / S2 (Poland)
 ```
+
 ```{figure} poland3.png
 :name: poland3
 :width: 600px
 
 Geometric errors distribution - Landsat MSS / S2 (Poland)
 ```
+
 ```{figure} poland4.png
 :name: poland4
 :width: 600px
@@ -188,7 +198,7 @@ Circular error plot - All products - Landsat MSS / S2 (Poland)
 The scale is different in the before/after plots.
 ```
 
-## Conclusion 
+## Conclusion
 
 The results show a significant improvement in the global RMSE, in particular in the south of France and Poland dataset. For Greenland, the improvement is more limited as the mountainous terrain and the high ice coverage hinders the possibility to have a good KARIOS matching. Many parameters have been studied (number of cells, etc) with most of them being KARIOS parameters, which plays a key role in the geometric process.
 

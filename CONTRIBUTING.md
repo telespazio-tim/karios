@@ -4,7 +4,7 @@
 
 The project structure is based on Kenneth Reitz recommendation.
 
-https://docs.python-guide.org/writing/structure/#structure-of-the-repository
+<https://docs.python-guide.org/writing/structure/#structure-of-the-repository>
 
 ## Development environment
 
@@ -18,14 +18,15 @@ conda install -n karios -c conda-forge --file requirements_dev.txt
 pip install build # to build wheel
 ```
 
-It installs: 
-- `bandit`: Bandit is a tool for finding common security issues in Python code 
+It installs:
+
+- `bandit`: Bandit is a tool for finding common security issues in Python code
 - `isort` : sort import
 - `black`: format code
 - `pylint`: code linter
 - `pytest-cov`: pytest with code coverage support
 - `pycodestyle`: check docstring
-- `pre-commit`: pre commit hook engine : https://pre-commit.com/
+- `pre-commit`: pre commit hook engine : <https://pre-commit.com/>
 - `setuptools` : for packaging
 - `vermin`: detects the minimum Python version required by the code's actual syntax, checked
   in CI against 3.9 (matches `requires-python` in `pyproject.toml`). Modules that use PEP
@@ -66,12 +67,28 @@ As an alternative, you can configure your IDE to let it do it for you.
 pylint karios/
 ```
 
+### Lint Markdown
+
+Markdown files (README, CHANGELOG, site sources) are checked by
+[`markdownlint-cli2`](https://github.com/DavidAnson/markdownlint-cli2) in the pre-commit hook and
+in the CI, with the rules of [`.markdownlint-cli2.yaml`](.markdownlint-cli2.yaml).
+Most findings can be fixed automatically (requires Node.js):
+
+```bash
+npx markdownlint-cli2@0.24.2 --fix "**/*.md"
+```
+
+Links are checked by [lychee](https://github.com/lycheeverse/lychee), with the options of
+[`lychee.toml`](lychee.toml): the pre-commit hook checks local files and `#anchors` only
+(`--offline`), the *Links* workflow also checks external URLs, on every push and pull request
+and once a week.
+
 ### Run tests
 
-**Test Data**
+#### Test Data
 
-- Retrieve test data [here](**TODO**), 
-- Create a folder `/data/KARIOS/` 
+- Retrieve test data (**TODO**: add the download link),
+- Create a folder `/data/KARIOS/`
 - Extract test data archive in the folder `/data/KARIOS/`
 
 **Run tests before push**:
@@ -81,8 +98,7 @@ pytest -s --cov=karios --cov-report html:cov_html tests; \
     python -c 'import webbrowser; webbrowser.open_new_tab("./cov_html/index.html")'
 ```
 
-For reports options take a look at this : https://pytest-cov.readthedocs.io/en/latest/reporting.html
-
+For reports options take a look at this : <https://pytest-cov.readthedocs.io/en/latest/reporting.html>
 
 ## Architecture
 
@@ -121,6 +137,7 @@ This project uses an automated release workflow that creates draft releases when
 #### 1. Prepare for Release
 
 Before creating a release:
+
 - Ensure all changes are merged to the `main` branch
 - Update version numbers in your code (if not using dynamic versioning)
 - Test the build locally to ensure everything works correctly
@@ -186,16 +203,19 @@ Follow [Semantic Versioning](https://semver.org/) principles:
 ### Troubleshooting
 
 #### Release Workflow Fails
+
 - Check that your `pyproject.toml` is valid
 - Ensure all dependencies are properly specified
 - Verify the tag follows the `v*` pattern
 
 #### Draft Release Not Created
+
 - Confirm the tag was pushed to the `main` branch
 - Check the Actions tab for workflow execution status
 - Verify you have the necessary repository permissions
 
 ### Missing Files in Release
+
 - Ensure `README.md` exists in the repository root
 - Check that `environment.yml` exists in the repository root
 - Verify the build process completes successfully

@@ -30,7 +30,7 @@ Can be used to reduce the number of detected points for dense areas when computa
 
 ### 1.4 matching_winsize
 
-Size of the search window (in pixels) used when matching/tracking features between images. 
+Size of the search window (in pixels) used when matching/tracking features between images.
 
 With small windows, the process will be faster and precise when images are already quite aligned. But it might fail if displacement is too large.
 
@@ -38,7 +38,7 @@ For larger windows, the model will be able to handle large displacements between
 
 ### 1.5 qualityLevel
 
-Threshold for selecting strong corners, expressed as a fraction of the best corner response (between 0 and 1). 
+Threshold for selecting strong corners, expressed as a fraction of the best corner response (between 0 and 1).
 
 With high values, only very strong corners are kept which provides fewer but more reliable features.
 
@@ -50,7 +50,7 @@ Horizontal offset (in pixels) from which to start processing in the image.
 
 ### 1.7 tile_size
 
-Size (in pixels) of the processing tile, usually in width/height. 
+Size (in pixels) of the processing tile, usually in width/height.
 
 Large images can be too big to process fully, so this allows to process the image in (tile_size) x (tile_size pixel) chunks. Feature detection and matching are done per tile, which reduces memory usage and can parallelize processing.
 
@@ -59,16 +59,16 @@ Larger tiles means better global context, but heavier on RAM.
 
 ### 1.8 laplacian_kernel_size
 
-Kernel size for the Laplacian filter. 
+Kernel size for the Laplacian filter.
 
 Used for edge enhancement, focus/texture measure and pre‑filtering before feature detection.
 
-Smaller kernel will make the model more sensitive to fine edges and noise, whereas large kernels will give 
+Smaller kernel will make the model more sensitive to fine edges and noise, whereas large kernels will give
 a smoother response and emphasize broader structures, better for high resolution imagery.
 
 ### 1.9 outliers_filtering
 
-Kernel size for the Laplacian filter. 
+Kernel size for the Laplacian filter.
 
 Whether to filter out mismatched or inconsistent feature matches after KLT tracking.
 

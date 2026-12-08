@@ -35,12 +35,14 @@ Furthermore, KARIOS analyses displacements between the two input image grids in 
 
 Error overview 
 ```
+
 ```{figure} statistical_report.png
 :name: statistical_report
 :width: 600px
 
 Statistical report
 ```
+
 ```{figure} disparity_map.png
 :name: disparity_map
 :width: 600px
@@ -98,10 +100,9 @@ A few examples showing how to run KARIOS.
 
 # Case studies
 
-This section contains multiple examples of KARIOS usages, featuring different imaging sources (Landsat MSS, PROBA/CHRIS, SKYSAT, ...) showing how to use and analyse the tool's results. 
+This section contains multiple examples of KARIOS usages, featuring different imaging sources (Landsat MSS, PROBA/CHRIS, SKYSAT, ...) showing how to use and analyse the tool's results.
 
 Visit [Case studies page](case_study/index)
-
 
 # Cookbook
 

@@ -1,0 +1,18 @@
+# markdownlint-cli2 configuration, used by pre-commit and the CI.
+# Rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+config:
+  default: true
+  # Line wrapping is left to the author: the README wraps, the site does not.
+  MD013: false
+  # Table pipes alignment is cosmetic.
+  MD060: false
+  # MyST pages start with a `(label)=` target or a directive, not a heading.
+  MD041: false
+  # The site uses raw HTML on purpose (layout, styles).
+  MD033: false
+  # CHANGELOG repeats "New features", "Bug fixes"... under each release.
+  MD024:
+    siblings_only: true
+
+ignores:
+  - "site/build/**"
