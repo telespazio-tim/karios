@@ -165,10 +165,13 @@ When you push a version tag, the GitHub Actions workflow automatically:
    - The Python wheel file (`.whl`)
    - README documentation (`README.md`)
    - Environment configuration (`environment.yml`)
-3. **Packages everything** into a ZIP file named `karios-{version}.zip`
-4. **Creates a draft GitHub release** with:
-   - The ZIP package attached
-   - A basic release description template
+3. **Packages everything** into a ZIP file named `karios-dist-{tag}.zip`
+4. **Signs the ZIP** with a keyless [Sigstore](https://www.sigstore.dev/) signature
+   (`karios-dist-{tag}.zip.sigstore.json`) and records a GitHub build provenance attestation for
+   the ZIP and the wheel
+5. **Creates a draft GitHub release** with:
+   - The ZIP package and its signature attached
+   - A release description template, including the verification commands
 
 #### 4. Review and Publish the Release
 
@@ -181,6 +184,9 @@ After the workflow completes:
    - **Verify attached files** are correct
    - **Add any additional notes** for users
 4. When satisfied, click **Publish release** to make it public
+
+Immutable releases are enabled for the repository: once published, a release's tag and assets can
+no longer be changed. Check the attached files before publishing; a fix needs a new version.
 
 ### Release Package Contents
 

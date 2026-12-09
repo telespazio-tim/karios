@@ -12,7 +12,9 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # create the GitHub release
+      contents: write      # create the GitHub release
+      id-token: write      # Sigstore signing and build provenance (OIDC)
+      attestations: write  # store the build provenance attestation
     if: startsWith(github.ref, 'refs/tags/v')
     
     steps:
@@ -59,12 +61,33 @@ jobs:
           cd release_package
           zip -r ../karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip .
           cd ..
+
+      # Keyless Sigstore signature, attached to the release as
+      # karios-dist-<tag>.zip.sigstore.json. Verify with:
+      #   python -m sigstore verify github karios-dist-<tag>.zip \
+      #     --repository telespazio-tim/karios --ref refs/tags/<tag>
+      - name: Sign release package
+        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip
+          # The draft release is created by the last step, which attaches the bundle.
+          release-signing-artifacts: false
+
+      # SLSA build provenance stored by GitHub. Verify with:
+      #   gh attestation verify karios-dist-<tag>.zip --repo telespazio-tim/karios
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip
+            dist/*.whl
           
       - name: Create GitHub Draft Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: |
             karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip
+            karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip.sigstore.json
           name: Release ${{ steps.tag.outputs.TAG_NAME }}
           body: |
             ## Release ${{ steps.tag.outputs.TAG_NAME }}
@@ -78,7 +101,18 @@ jobs:
             - README documentation  
             - Environment configuration (environment.yml)
             - Complete release package as ZIP
-            
+            - Sigstore signature of the ZIP (`.sigstore.json`)
+
+            Verify the ZIP before installing:
+
+            ```bash
+            python -m pip install sigstore
+            python -m sigstore verify github karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip \
+              --repository telespazio-tim/karios --ref refs/tags/${{ steps.tag.outputs.TAG_NAME }}
+            # or, with the GitHub CLI (build provenance):
+            gh attestation verify karios-dist-${{ steps.tag.outputs.TAG_NAME }}.zip --repo telespazio-tim/karios
+            ```
+
             Please refer to the README.md for installation instructions.
             
           draft: true
