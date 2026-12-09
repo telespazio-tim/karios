@@ -10,10 +10,17 @@ updates:
       github-actions:
         patterns: ["*"]
 
+  # One weekly PR for all pip updates. The root entry also covers site/. The lock files
+  # (ci/*.txt, site/requirements-lock.txt) are hashed and must stay consistent: if the PR's
+  # install fails with ResolutionImpossible, regenerate the lock with the command at its top
+  # (add --upgrade) instead of merging package bumps one by one.
   - package-ecosystem: pip
     directories:
       - /
       - /ci
-      - /site
     schedule:
       interval: weekly
+    versioning-strategy: increase-if-necessary
+    groups:
+      pip:
+        patterns: ["*"]
