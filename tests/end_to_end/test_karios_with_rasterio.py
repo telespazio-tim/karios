@@ -67,11 +67,15 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-import rasterio
-from rasterio.transform import from_origin
+import pytest
 
 from karios.api import KariosAPI, RuntimeConfiguration
 from karios.core.configuration import ProcessingConfiguration
+
+# rasterio is a test-only dependency, not part of environment.yml: skip this module
+# instead of failing the whole test collection when it is not installed.
+rasterio = pytest.importorskip("rasterio")
+from_origin = rasterio.transform.from_origin
 
 module_dir_path = os.path.dirname(__file__)
 test_data_dir = os.path.join(module_dir_path, "test_data")

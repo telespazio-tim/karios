@@ -56,6 +56,10 @@ jobs:
           pip install -r requirements_dev.txt
         }
         
+    - name: Install test-only dependencies
+      run: |
+        conda install -y -n karios -c conda-forge --override-channels "rasterio=1.3.*"
+
     - name: Run tests
       run: |
         python -m pytest tests/ -v
