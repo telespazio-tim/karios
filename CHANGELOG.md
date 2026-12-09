@@ -1,5 +1,12 @@
 # KARIOS CHANGELOG
 
+## Unreleased
+
+### breaking changes
+
+- Python 3.9 is no longer supported: KARIOS requires Python 3.10 or newer. setuptools 84.1.0,
+  needed to fix CVE-2025-47273, CVE-2026-59890 and GHSA-xmj3-9gf7-h52w, requires Python 3.10.
+
 ## 3.0.0 [20261113]
 
 ### breaking changes
