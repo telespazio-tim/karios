@@ -8,7 +8,7 @@ pydocstyle==6.3.0
 pylint==4.0.9
 pyment==0.3.3
 pytest-cov==4.1.0
-vermin==1.8.0
+vermin==1.9.2
 # >=84.1.0 fixes CVE-2025-47273, CVE-2026-59890 and GHSA-xmj3-9gf7-h52w
 setuptools>=84.1.0
 # doc/sphinx
