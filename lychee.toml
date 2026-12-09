@@ -26,3 +26,9 @@ exclude = [
     # Answers 405 to GitHub hosted runners only (200 elsewhere, whatever the user agent).
     '^https://ceos\.org/',
 ]
+
+remap = [
+    # eoportal.org serves automated clients a page shell without its content, so no
+    # `#section` anchor can be found: check the page only, readers still get the anchor.
+    '^(https://www\.eoportal\.org/[^#]*)#.*$ $1',
+]

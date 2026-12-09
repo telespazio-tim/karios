@@ -29,6 +29,10 @@ permissions:
 
 jobs:
   test:
+    env:
+      # Tests only save figures: never load a GUI backend (Tk is not reliably usable
+      # on the Windows runner).
+      MPLBACKEND: Agg
     runs-on: windows-latest
     
     steps:
