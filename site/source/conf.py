@@ -26,7 +26,9 @@ extensions = [
 ]
 
 templates_path = ["_templates"]
-exclude_patterns = []
+# welcome.md is only pulled into index.rst by `.. include::`; building it as a page too
+# would define its labels twice.
+exclude_patterns = ["welcome.md"]
 todo_include_todos = True
 
 myst_enable_extensions = ["fieldlist", "colon_fence"]
