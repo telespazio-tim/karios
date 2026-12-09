@@ -17,3 +17,9 @@ updates:
       - /site
     schedule:
       interval: weekly
+
+  # Keeps the digest pinned in ci/Dockerfile-test up to date.
+  - package-ecosystem: docker
+    directory: /ci
+    schedule:
+      interval: weekly

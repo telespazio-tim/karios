@@ -1,4 +1,5 @@
-FROM continuumio/miniconda3:22.11.1
+# Digest pinned for reproducible builds (Scorecard Pinned-Dependencies); tag kept for readability.
+FROM continuumio/miniconda3:22.11.1@sha256:10b38c9a8a51692838ce4517e8c74515499b68d58c8a2000d8a9df7f0f08fc5e
 
 # python cv2 needs libgl
 RUN apt update && apt install -y libgl1-mesa-glx && apt clean
