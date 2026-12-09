@@ -19,11 +19,13 @@ on:
       - completed
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   site:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push the built site to the gh-pages branch
     # Only run if the release workflow completed successfully (for tags) or if it's a regular push/PR
     if: |
       github.event_name != 'workflow_run' || 
@@ -32,8 +34,8 @@ jobs:
       run:
         working-directory: ./site
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Install dependencies
@@ -44,7 +46,7 @@ jobs:
         run: |
           make html
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         if: |
           (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
           (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
