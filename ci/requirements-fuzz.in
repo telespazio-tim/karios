@@ -1,0 +1,3 @@
+# Fuzzing engine for fuzz/*.py (Linux wheels only).
+# Regenerate ci/requirements-fuzz.txt after editing (command at its top).
+atheris
