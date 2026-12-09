@@ -66,9 +66,7 @@ def build_invalid_mask(
     return invalid if invalid is not None and invalid.any() else None
 
 
-def display_range(
-    img: GdalRasterImage, invalid: np.ndarray | None = None
-) -> tuple[float, float]:
+def display_range(img: GdalRasterImage, invalid: np.ndarray | None = None) -> tuple[float, float]:
     """Display contrast bounds of an image, for satellite imagery.
 
     Uses cumulative count cut (0.5%-99.5%) of the finite, non-zero pixels not
@@ -203,12 +201,8 @@ class OverviewPlot(AbstractPlot):
         text = f"Monitored : {self._mon_img.file_name}\nReference : {self._ref_img.file_name}".expandtabs()
         axes.text(x=0, y=0.5, s=text, size="14", ha="left", va="center")
 
-    def _build_invalid_mask(
-        self, img: GdalRasterImage, apply_user_mask: bool
-    ) -> np.ndarray | None:
-        return build_invalid_mask(
-            img, self._mask if apply_user_mask else None, self._no_values
-        )
+    def _build_invalid_mask(self, img: GdalRasterImage, apply_user_mask: bool) -> np.ndarray | None:
+        return build_invalid_mask(img, self._mask if apply_user_mask else None, self._no_values)
 
     def _plot_image(
         self,
@@ -227,9 +221,7 @@ class OverviewPlot(AbstractPlot):
         v_min, v_max = display_range(img, invalid)
 
         display_array = (
-            np.ma.masked_array(img.array, mask=invalid)
-            if invalid is not None
-            else img.array
+            np.ma.masked_array(img.array, mask=invalid) if invalid is not None else img.array
         )
         cmap = plt.get_cmap("gray").copy()
         cmap.set_bad(color=INVALID_PIXEL_COLOR)

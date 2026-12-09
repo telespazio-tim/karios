@@ -224,9 +224,7 @@ def test_processing_configuration_from_dict():
     assert config.klt_configuration.laplacian_kernel_size == 3
     assert config.klt_configuration.outliers_filtering is True
 
-    assert (
-        config.shift_image_processing_configuration.bias_correction_min_threshold == 5
-    )
+    assert config.shift_image_processing_configuration.bias_correction_min_threshold == 5
     assert config.accuracy_analysis_configuration.confidence_threshold == 0.95
 
     assert config.overview_plot_configuration.fig_size == 10
@@ -319,9 +317,7 @@ def test_processing_configuration_from_invalid_json():
         temp_file_path = f.name
 
     try:
-        with pytest.raises(
-            ConfigurationError, match="is not a valid configuration file"
-        ):
+        with pytest.raises(ConfigurationError, match="is not a valid configuration file"):
             ProcessingConfiguration.from_file(temp_file_path)
     finally:
         # Clean up: remove the temporary file

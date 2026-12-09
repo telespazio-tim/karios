@@ -188,9 +188,7 @@ class CircularErrorPlot(AbstractPlot):
         # pas = 0.1
 
         v_max = np.max([np.abs(np.max(vect)), np.abs(np.min(vect))])
-        logger.info(
-            " pixel size                      : %s %s", self._img_res, self._short_unit
-        )
+        logger.info(" pixel size                      : %s %s", self._img_res, self._short_unit)
         logger.info(
             " Bin range (%s)                   : [-%s , %s]",
             self._short_unit,
@@ -214,9 +212,7 @@ class CircularErrorPlot(AbstractPlot):
         npixtotal = np.sum(hist)
 
         # Get text block to log
-        out_str_list = [
-            self._stats.get_string_block(self._img_res, direction=direction)
-        ]
+        out_str_list = [self._stats.get_string_block(self._img_res, direction=direction)]
         out_str_list.append(f"Total Pixels: {str(npixtotal)}")
         out_str_list.append(f"Nbr of bins : {str(len(hist))}")
 
@@ -242,9 +238,7 @@ class CircularErrorPlot(AbstractPlot):
         axes.text(x=0, y=0, s=text, size="12", ha="left", va="top")
 
         # Add disclaimer
-        if not self._mon_img.get_epsg() or (
-            self._mon_img.get_epsg() != self._ref_img.get_epsg()
-        ):
+        if not self._mon_img.get_epsg() or (self._mon_img.get_epsg() != self._ref_img.get_epsg()):
             axes.text(
                 x=0.5,
                 y=0.5,
@@ -354,11 +348,7 @@ class CircularErrorPlot(AbstractPlot):
         npixtotal = np.sum(hist)
         mu = np.mean(vect * self._img_res)
         sigma = np.std(vect * self._img_res)
-        n = (
-            1
-            / (sigma * np.sqrt(2 * np.pi))
-            * np.exp(-((bins - mu) ** 2) / (2 * sigma**2))
-        )
+        n = 1 / (sigma * np.sqrt(2 * np.pi)) * np.exp(-((bins - mu) ** 2) / (2 * sigma**2))
 
         x_val = bins
         y_val = n / (np.sum(n)) * npixtotal

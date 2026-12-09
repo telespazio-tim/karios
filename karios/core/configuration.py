@@ -57,9 +57,7 @@ def _migrate_v3_overview_keys(section: dict[str, Any]) -> dict[str, Any]:
         if not section.get("shift_auto_axes_limit", False):
             _replace_v3_key(section, "shift_axes_min_limit", "shift_vmin", value)
         else:
-            LOGGER.warning(
-                "Configuration key shift_axes_min_limit is deprecated, use shift_vmin"
-            )
+            LOGGER.warning("Configuration key shift_axes_min_limit is deprecated, use shift_vmin")
     for old, new in (("theta_min_limit", "theta_vmin"), ("theta_max_limit", "theta_vmax")):
         if old in section:
             _replace_v3_key(section, old, new, section.pop(old))
@@ -239,12 +237,8 @@ class ProcessingConfiguration:
         """Initialize Configuration class."""
         self.klt_configuration: Optional[KLTConfiguration] = None
         self.shift_image_processing_configuration: Optional[ShiftConfiguration] = None
-        self.accuracy_analysis_configuration: Optional[
-            AccuracyAnalysisConfiguration
-        ] = None
-        self.image_downsampling_configuration: Optional[
-            ImageDownsamplingConfiguration
-        ] = None
+        self.accuracy_analysis_configuration: Optional[AccuracyAnalysisConfiguration] = None
+        self.image_downsampling_configuration: Optional[ImageDownsamplingConfiguration] = None
         self.overview_plot_configuration: Optional[OverviewPlotConfiguration] = None
         self.shift_plot_configuration: Optional[ShiftPlotConfiguration] = None
         self.dem_plot_configuration: Optional[DemPlotConfiguration] = None
@@ -305,12 +299,8 @@ class ProcessingConfiguration:
         self.accuracy_analysis_configuration = AccuracyAnalysisConfiguration(
             **config_dict["processing_configuration"]["accuracy_analysis"]
         )
-        downsampling_dict = config_dict["processing_configuration"].get(
-            "image_downsampling", {}
-        )
-        self.image_downsampling_configuration = ImageDownsamplingConfiguration(
-            **downsampling_dict
-        )
+        downsampling_dict = config_dict["processing_configuration"].get("image_downsampling", {})
+        self.image_downsampling_configuration = ImageDownsamplingConfiguration(**downsampling_dict)
         self.overview_plot_configuration = OverviewPlotConfiguration(
             **_migrate_v3_overview_keys(config_dict["plot_configuration"]["overview"])
         )
