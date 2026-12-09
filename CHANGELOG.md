@@ -26,6 +26,9 @@
   displacements. The density is no longer negative (the interpolating spline undershot near
   sparse cells), and the key points with the largest displacements are drawn again: out of the
   grid cell centers they got no color and were left out of the plot.
+- **Output names from `.` and `..`**: an input named only with dots (`.`, `..`, `/data/..`) gave
+  the name `.` or `..`, a directory name, to the outputs derived from it; it now gives `unnamed`.
+  Found by the new fuzz target.
 
 ### CI/CD
 
@@ -37,6 +40,15 @@
   broken links found: the README *Software User Manual* link, pointing to a deleted branch, the
   four images of the site home page (`.PNG` files referenced as `.png`), and the heading anchors
   of the site quickstart (`myst_heading_anchors`).
+- **Fuzzing**: Atheris fuzz targets for the input file name sanitizing and the 3.0.0 plot key
+  mapping (`fuzz/`), run for 2 minutes each by the new *Fuzzing* workflow on changes to that code
+  and weekly.
+- **Signed releases**: the release workflow signs the release ZIP with Sigstore (attached as
+  `.sigstore.json`) and records a GitHub build provenance attestation for the ZIP and the wheel.
+  Releases are immutable once published.
+- **Pinned dependencies**: GitHub Actions are pinned to commit hashes, pip installs in the
+  workflows use hashed lock files (`ci/*.txt`, `site/requirements-lock.txt`), and the test
+  Docker image is pinned by digest. Dependabot keeps them up to date.
 
 ## 3.0.0 [20261113]
 
