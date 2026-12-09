@@ -32,7 +32,8 @@ def sanitize_filename(filename: str) -> str:
     filename = filename.strip()
     filename = re.sub(r"[^\w\.\-]", "_", filename)
 
-    if not filename or filename.strip("_") == "":
+    # Only underscores, or only dots: "." and ".." would name the current or parent directory.
+    if not filename or filename.strip("_") == "" or filename.strip(".") == "":
         return "unnamed"
 
     reserved_names = {

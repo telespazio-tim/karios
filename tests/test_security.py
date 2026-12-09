@@ -30,6 +30,12 @@ class TestSecurity(unittest.TestCase):
         self.assertEqual(sanitize_filename("../../../"), "unnamed")
         self.assertEqual(sanitize_filename("   "), "unnamed")
         self.assertEqual(sanitize_filename(""), "unnamed")
+        # Found by fuzz/fuzz_sanitize_filename.py: "." and ".." are directory names.
+        self.assertEqual(sanitize_filename("."), "unnamed")
+        self.assertEqual(sanitize_filename(".."), "unnamed")
+        self.assertEqual(sanitize_filename("..."), "unnamed")
+        self.assertEqual(utils.get_filename("/data/.."), "unnamed")
+        self.assertEqual(sanitize_filename("..tif"), "..tif")
 
     def test_html_escaping_logic(self):
         malicious_input = "<script>alert('xss')</script>"
