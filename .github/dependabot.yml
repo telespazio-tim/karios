@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Keeps the commit-SHA pins in .github/workflows up to date
+  # (the "# vX.Y.Z" comments are updated along with them).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directories:
+      - /
+      - /site
+    schedule:
+      interval: weekly
