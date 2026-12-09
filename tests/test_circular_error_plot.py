@@ -38,17 +38,7 @@ def test_default_axes_limits_are_symmetric_on_data():
     assert ylim == pytest.approx((-data_limit, data_limit))
 
 
-def test_configured_axes_limits():
-    (xlim, ylim), _ = _scatter_limits(ce_scatter_vmin=-1.0, ce_scatter_vmax=2.0)
-    assert xlim == (-1.0, 2.0)
-    assert ylim == (-1.0, 2.0)
-
-
-def test_single_bound_keeps_computed_opposite():
-    (xlim, _), data_limit = _scatter_limits(ce_scatter_vmax=10.0)
-    assert xlim == pytest.approx((-data_limit, 10.0))
-
-
-def test_single_bound_beyond_computed_opposite_falls_back_to_auto():
-    (xlim, _), data_limit = _scatter_limits(ce_scatter_vmin=100.0)
-    assert xlim == pytest.approx((-data_limit, data_limit))
+def test_configured_axes_limit_is_centered():
+    (xlim, ylim), _ = _scatter_limits(ce_scatter_limit=2.0)
+    assert xlim == (-2.0, 2.0)
+    assert ylim == (-2.0, 2.0)

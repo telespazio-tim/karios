@@ -135,20 +135,16 @@ class CEPlotConfiguration:
 
     fig_size: int
     ce_scatter_colormap: str
-    ce_scatter_vmin: Optional[float] = None
-    """Circular error scatter X and Y axes minimum, in plot unit (meter, or
-    pixel without resolution). None: symmetric limit computed from the data."""
-    ce_scatter_vmax: Optional[float] = None
-    """Circular error scatter X and Y axes maximum, in plot unit (meter, or
-    pixel without resolution). None: symmetric limit computed from the data."""
+    ce_scatter_limit: Optional[float] = None
+    """Circular error scatter X and Y axes limit, in plot unit (meter, or
+    pixel without resolution): both axes span [-limit, limit] so that the plot
+    stays centered. None: limit computed from the data."""
 
     def __post_init__(self):
-        _check_limits(
-            "ce.ce_scatter_vmin",
-            self.ce_scatter_vmin,
-            "ce.ce_scatter_vmax",
-            self.ce_scatter_vmax,
-        )
+        if self.ce_scatter_limit is not None and self.ce_scatter_limit <= 0:
+            raise ConfigurationError(
+                f"ce.ce_scatter_limit ({self.ce_scatter_limit}) must be positive"
+            )
 
 
 @dataclass

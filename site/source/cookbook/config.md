@@ -188,13 +188,12 @@ to keep the automatic behavior.
     "theta_vmax": 180
   },
   "ce": {
-    "ce_scatter_vmin": -100,
-    "ce_scatter_vmax": 100
+    "ce_scatter_limit": 100
   }
 }
 ```
 
-A minimum that is not lower than its maximum is rejected when the configuration is loaded.
+A minimum that is not lower than its maximum, or a limit that is not positive, is rejected when the configuration is loaded.
 
 The examples below compare a Landsat-8 B4 image (monitored) with a Sentinel-2 B04 image
 resampled to 30 m (reference), processed with the default configuration (left) and the values
@@ -217,12 +216,13 @@ Values out of the range take the color of the nearest bound.
 
 ### Circular error plot
 
-`ce_scatter_vmin` / `ce_scatter_vmax` set both axes of the circular error scatter plot, in meters
-(in pixels when the image resolution is unknown). The displacement histograms above and to the
+`ce_scatter_limit` sets both axes of the circular error scatter plot, which span
+`-ce_scatter_limit` to `ce_scatter_limit` so that the plot stays centered on a null
+displacement. The unit is meters (pixels when the image resolution is unknown). The displacement histograms above and to the
 right of the scatter share its axes and follow the same range.
 
 Here a few outliers, up to about 250 m away, set the default axes: the bulk of the key points and
-the 27.7 m CE90 circle fill only a small part of the plot. Limiting the axes to -100 m / 100 m
+the 27.7 m CE90 circle fill only a small part of the plot. Limiting the axes to ±100 m
 leaves the farthest outliers out of the view and shows the distribution of the key points around
 the mean displacement (-12.7 m easting, -16.5 m northing) and its position against the CE90
 circle. Statistics, CE90 and CE95 values

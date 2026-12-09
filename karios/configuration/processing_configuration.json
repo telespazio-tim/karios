@@ -50,8 +50,7 @@
     "ce": {
       "fig_size": 9,
       "ce_scatter_colormap": "jet",
-      "ce_scatter_vmin": null,
-      "ce_scatter_vmax": null
+      "ce_scatter_limit": null
     },
     "coverage": {
       "fig_size": 12,

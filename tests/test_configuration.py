@@ -98,8 +98,7 @@ def test_ce_plot_configuration():
 
     assert config.fig_size == 15
     assert config.ce_scatter_colormap == "hot"
-    assert config.ce_scatter_vmin is None
-    assert config.ce_scatter_vmax is None
+    assert config.ce_scatter_limit is None
 
 
 def test_plot_configuration_value_ranges_default():
@@ -127,9 +126,8 @@ def test_plot_configuration_value_ranges_default():
         lambda: OverviewPlotConfiguration(
             10, "viridis", True, 5.0, "plasma", theta_vmin=90, theta_vmax=-90
         ),
-        lambda: CEPlotConfiguration(
-            9, "jet", ce_scatter_vmin=5.0, ce_scatter_vmax=-5.0
-        ),
+        lambda: CEPlotConfiguration(9, "jet", ce_scatter_limit=0.0),
+        lambda: CEPlotConfiguration(9, "jet", ce_scatter_limit=-5.0),
     ],
 )
 def test_plot_configuration_rejects_empty_value_range(factory):

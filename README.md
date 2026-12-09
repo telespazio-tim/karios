@@ -498,10 +498,9 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
 
 - `fig_size` : Height size of the generated figure in inches, width is 5/3 of the height
 - `ce_scatter_colormap` : matplotlib color map name for the KP shift density scatter plot
-- `ce_scatter_vmin` : minimum of both axes of the circular error scatter plot, in meter (pixel
-  when the resolution is unknown), `null` (default) for a symmetric limit computed from the data
-- `ce_scatter_vmax` : maximum of both axes of the circular error scatter plot, same unit,
-  `null` (default) for a symmetric limit computed from the data
+- `ce_scatter_limit` : limit of both axes of the circular error scatter plot, which span
+  `-ce_scatter_limit` to `ce_scatter_limit` so that the plot stays centered, in meter (pixel
+  when the resolution is unknown), `null` (default) for a limit computed from the data
 
 #### `plot_configuration.coverage` (Key point coverage plot parameters, `--debug` only)
 

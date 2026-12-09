@@ -300,28 +300,10 @@ class CircularErrorPlot(AbstractPlot):
         axes.set_xlabel(self._x_scatter_label)
         axes.set_ylabel(self._y_scatter_label)
 
-        axes_min = (
-            -plot_limit
-            if self._conf.ce_scatter_vmin is None
-            else self._conf.ce_scatter_vmin
-        )
-        axes_max = (
-            plot_limit
-            if self._conf.ce_scatter_vmax is None
-            else self._conf.ce_scatter_vmax
-        )
-        if axes_max <= axes_min:
-            # Only one bound set, beyond the computed opposite one.
-            logger.warning(
-                "CE scatter axes limits [%s, %s] are empty, using [%s, %s]",
-                axes_min,
-                axes_max,
-                -plot_limit,
-                plot_limit,
-            )
-            axes_min, axes_max = -plot_limit, plot_limit
-        axes.set_xlim([axes_min, axes_max])
-        axes.set_ylim([axes_min, axes_max])
+        if self._conf.ce_scatter_limit is not None:
+            plot_limit = self._conf.ce_scatter_limit
+        axes.set_xlim([-plot_limit, plot_limit])
+        axes.set_ylim([-plot_limit, plot_limit])
 
         axes.grid()
 
