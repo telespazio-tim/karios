@@ -530,3 +530,93 @@ if __name__ == "__main__":
     test_processing_configuration_from_dict_missing_keys()
     test_configuration_dataclass_immutability()
     print("All configuration tests passed!")
+
+
+def _v3_config_dict(overview_extra=None, ce_extra=None):
+    """Minimal configuration with KARIOS 3.0.0 plot keys added."""
+    overview = {
+        "fig_size": 10,
+        "shift_colormap": "viridis",
+        "shift_auto_axes_limit": False,
+        "shift_axes_limit": 5.0,
+        "theta_colormap": "plasma",
+    }
+    overview.update(overview_extra or {})
+    ce = {"fig_size": 15, "ce_scatter_colormap": "hot"}
+    ce.update(ce_extra or {})
+    return {
+        "processing_configuration": {
+            "klt_matching": {
+                "minDistance": 10,
+                "blocksize": 15,
+                "maxCorners": 20000,
+                "matching_winsize": 25,
+                "qualityLevel": 0.01,
+                "xStart": 0,
+                "tile_size": 1000,
+                "laplacian_kernel_size": 3,
+                "outliers_filtering": True,
+            },
+            "shift_image_processing": {"bias_correction_min_threshold": 5},
+            "accuracy_analysis": {"confidence_threshold": 0.95},
+        },
+        "plot_configuration": {
+            "overview": overview,
+            "shift": {
+                "fig_size": 12,
+                "scatter_colormap": "jet",
+                "scatter_auto_limit": True,
+                "scatter_min_limit": -10.0,
+                "scatter_max_limit": 10.0,
+                "histo_mean_bin_size": 5,
+            },
+            "dem": {"fig_size": 8, "show_fliers": False, "histo_mean_bin_size": 10},
+            "ce": ce,
+        },
+    }
+
+
+def test_v3_plot_keys_are_mapped_to_new_keys(caplog):
+    """KARIOS 3.0.0 configuration files still load, with a deprecation warning."""
+    config = ProcessingConfiguration.from_dict(
+        _v3_config_dict(
+            {"shift_axes_min_limit": 0.5, "theta_min_limit": -90.0, "theta_max_limit": 90.0},
+            {"ce_auto_limit": False, "ce_axes_limit": 3.0},
+        )
+    )
+
+    overview = config.overview_plot_configuration
+    assert overview.shift_vmin == 0.5
+    assert overview.theta_vmin == -90.0
+    assert overview.theta_vmax == 90.0
+    assert config.ce_plot_configuration.ce_scatter_limit == 3.0
+    assert "deprecated" in caplog.text
+
+
+def test_v3_plot_keys_that_did_not_apply_are_dropped():
+    """shift_axes_min_limit with auto limits, and ce_axes_limit with ce_auto_limit, did nothing."""
+    config = ProcessingConfiguration.from_dict(
+        _v3_config_dict(
+            {"shift_auto_axes_limit": True, "shift_axes_min_limit": 0.5},
+            {"ce_auto_limit": True, "ce_axes_limit": 3.0},
+        )
+    )
+
+    assert config.overview_plot_configuration.shift_vmin is None
+    assert config.ce_plot_configuration.ce_scatter_limit is None
+
+
+def test_v3_ce_auto_limit_false_uses_the_v3_default_limit():
+    """ce_auto_limit false without ce_axes_limit used the 3.0.0 default of 5.0."""
+    config = ProcessingConfiguration.from_dict(_v3_config_dict(ce_extra={"ce_auto_limit": False}))
+
+    assert config.ce_plot_configuration.ce_scatter_limit == 5.0
+
+
+def test_new_plot_keys_win_over_v3_keys():
+    """A key set with its new name is not overwritten by its 3.0.0 name."""
+    config = ProcessingConfiguration.from_dict(
+        _v3_config_dict({"theta_min_limit": -90.0, "theta_vmin": -45.0})
+    )
+
+    assert config.overview_plot_configuration.theta_vmin == -45.0

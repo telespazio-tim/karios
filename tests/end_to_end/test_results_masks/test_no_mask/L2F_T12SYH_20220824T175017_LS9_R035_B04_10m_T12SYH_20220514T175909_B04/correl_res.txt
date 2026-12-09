@@ -1,0 +1,2 @@
+refImg secImg total_valid_pixel sample_pixel confidence_th min_x max_x median_x mean_x std_x min_y max_y median_y mean_y std_y
+T12SYH_20220514T175909_B04.tif L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif 120264380 28649 0.4 -6.5390625 6.3447266 -0.02319336 -0.026334545 0.2844191 -6.9421387 6.9023438 0.025146484 0.044473693 0.3191182

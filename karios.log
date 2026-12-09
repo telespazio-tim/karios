@@ -1,0 +1,861 @@
+[INFO   ] [2026-12-09 09:34:53] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:34:53] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:34:53] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:34:53] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:34:53] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:34:56] karios.api.core - No mask provided
+[INFO   ] [2026-12-09 09:34:56] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:34:56] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:34:56] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:34:56] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:34:57] karios.matcher.klt - Nb valid pixels: 35931482/36000000
+[INFO   ] [2026-12-09 09:35:08] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:35:09] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:35:09] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:35:10] karios.matcher.klt - NbPoints(init/final): 20000 / 9927
+[INFO   ] [2026-12-09 09:35:10] karios.matcher.klt - DX/DY(KLT) MEAN: -0.04472337 / -0.06387374
+[INFO   ] [2026-12-09 09:35:10] karios.matcher.klt - DX/DY(KLT) STD: 0.34137225 / 0.4226364
+[WARNING] [2026-12-09 09:35:10] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:35:10] karios.api.core - Compute patch scores for 7602 points
+[WARNING] [2026-12-09 09:35:10] karios.matcher.patch_scores - 59 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:35:12] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:35:12] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:35:12] karios.matcher.klt - Nb valid pixels: 29812895/29880000
+[INFO   ] [2026-12-09 09:35:18] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:35:19] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:35:19] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:35:19] karios.matcher.klt - NbPoints(init/final): 20000 / 11464
+[INFO   ] [2026-12-09 09:35:19] karios.matcher.klt - DX/DY(KLT) MEAN: -0.018522961 / -0.010232529
+[INFO   ] [2026-12-09 09:35:19] karios.matcher.klt - DX/DY(KLT) STD: 0.31945866 / 0.32430032
+[WARNING] [2026-12-09 09:35:19] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:35:19] karios.api.core - Compute patch scores for 8910 points
+[WARNING] [2026-12-09 09:35:19] karios.matcher.patch_scores - 76 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:35:22] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:35:22] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:35:22] karios.matcher.klt - Nb valid pixels: 29823626/29880000
+[INFO   ] [2026-12-09 09:35:27] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:35:28] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:35:29] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:35:29] karios.matcher.klt - NbPoints(init/final): 20000 / 11775
+[INFO   ] [2026-12-09 09:35:29] karios.matcher.klt - DX/DY(KLT) MEAN: -0.017773451 / -0.05944473
+[INFO   ] [2026-12-09 09:35:29] karios.matcher.klt - DX/DY(KLT) STD: 0.33270976 / 0.34805292
+[WARNING] [2026-12-09 09:35:29] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:35:29] karios.api.core - Compute patch scores for 9007 points
+[WARNING] [2026-12-09 09:35:29] karios.matcher.patch_scores - 41 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:35:31] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:35:31] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:35:31] karios.matcher.klt - Nb valid pixels: 24512411/24800400
+[INFO   ] [2026-12-09 09:35:35] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:35:35] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:35:36] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:35:36] karios.matcher.klt - NbPoints(init/final): 20000 / 5159
+[INFO   ] [2026-12-09 09:35:36] karios.matcher.klt - DX/DY(KLT) MEAN: -0.08194936 / -0.21087468
+[INFO   ] [2026-12-09 09:35:36] karios.matcher.klt - DX/DY(KLT) STD: 0.56801337 / 0.62965184
+[WARNING] [2026-12-09 09:35:36] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:35:36] karios.api.core - Compute patch scores for 3130 points
+[WARNING] [2026-12-09 09:35:36] karios.matcher.patch_scores - 8 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:35:36] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:35:37] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:35:37] karios.api.core - Filtered 0/38325 key points (0.00% removed)
+[INFO   ] [2026-12-09 09:35:37] karios.accuracy_analysis.accuracy_statistics - score
+True     28649
+False     9676
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:35:37] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 28649 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:35:37] karios.accuracy_analysis.accuracy_statistics - Keep  74.75% of total match
+[INFO   ] [2026-12-09 09:35:37] karios.api.core - NB of valid px 120264380
+[INFO   ] [2026-12-09 09:35:37] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:35:37] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:35:37] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:35:37] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:35:37] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:35:37] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:35:37] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:36:40] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:36:40] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:36:40] karios.report.circular_error_plot -  Bin range (m)                   : [-65.390625 , 65.390625]
+[INFO   ] [2026-12-09 09:36:40] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.02%
+ Minimum    : -65.39
+ Maximum   : 63.45
+ Mean          : -0.26
+ Std Dev      : 2.84
+ Median       : -0.23
+Total Pixels: 28649
+Nbr of bins : 172
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.02%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.44
+ Std Dev      : 3.19
+ Median       : 0.25
+Total Pixels: 28649
+Nbr of bins : 170
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:36:41] karios.report.circular_error_plot - Total Number of Key Point : 28649
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.02%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -65.39 m
+        Max : 63.45 m
+        Mean : -0.26 m
+        Sigma : 2.84 m
+        RMSE : 2.86 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.44 m
+        Sigma : 3.19 m
+        RMSE : 3.22 m
+
+Global RMSE : 4.31 m
+CE @90 the percentile : 4.18 m
+CE @95 the percentile : 6.01 m
+[INFO   ] [2026-12-09 09:36:44] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:36:44] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:36:44] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:36:44] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:36:44] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:36:46] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:36:46] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:36:46] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:36:46] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:36:46] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:36:48] karios.api.core - Load raster mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.tif
+[INFO   ] [2026-12-09 09:36:48] karios.api.core - Raster mask loaded
+[INFO   ] [2026-12-09 09:36:48] karios.api.core - Load vector mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:36:48] karios.core.image - Rasterizing vector mask: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:36:48] karios.core.image - Vector mask rasterized successfully: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/vector_mask.tif
+[INFO   ] [2026-12-09 09:36:48] karios.api.core - Vector mask rasterized and loaded
+[INFO   ] [2026-12-09 09:36:48] karios.api.core - Combining raster and vector masks with AND logic
+[INFO   ] [2026-12-09 09:36:49] karios.api.core - Mask combination: raster=89322300 valid pixels, vector=77158656 valid pixels, combined=65429820 valid pixels (AND logic)
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - Read mask at offset x 0, y 0, with tile size 6000, 6000
+[INFO   ] [2026-12-09 09:36:49] karios.matcher.klt - Nb valid pixels: 20826795/36000000
+[INFO   ] [2026-12-09 09:36:51] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:36:52] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:36:53] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:36:53] karios.matcher.klt - NbPoints(init/final): 20000 / 9014
+[INFO   ] [2026-12-09 09:36:53] karios.matcher.klt - DX/DY(KLT) MEAN: -0.048052423 / -0.095876426
+[INFO   ] [2026-12-09 09:36:53] karios.matcher.klt - DX/DY(KLT) STD: 0.37719396 / 0.46851975
+[WARNING] [2026-12-09 09:36:53] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:36:53] karios.api.core - Compute patch scores for 6814 points
+[INFO   ] [2026-12-09 09:36:55] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:36:55] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:36:55] karios.matcher.klt - Read mask at offset x 0, y 6000, with tile size 6000, 4980
+[INFO   ] [2026-12-09 09:36:55] karios.matcher.klt - Nb valid pixels: 16316955/29880000
+[INFO   ] [2026-12-09 09:36:57] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:36:58] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:36:58] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:36:58] karios.matcher.klt - NbPoints(init/final): 20000 / 10294
+[INFO   ] [2026-12-09 09:36:58] karios.matcher.klt - DX/DY(KLT) MEAN: -0.033070464 / -0.022269966
+[INFO   ] [2026-12-09 09:36:58] karios.matcher.klt - DX/DY(KLT) STD: 0.35735163 / 0.3452691
+[WARNING] [2026-12-09 09:36:58] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:36:58] karios.api.core - Compute patch scores for 7638 points
+[INFO   ] [2026-12-09 09:37:00] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:37:00] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:37:01] karios.matcher.klt - Read mask at offset x 6000, y 0, with tile size 4980, 6000
+[INFO   ] [2026-12-09 09:37:01] karios.matcher.klt - Nb valid pixels: 15928755/29880000
+[INFO   ] [2026-12-09 09:37:03] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:37:03] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:37:04] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:37:04] karios.matcher.klt - NbPoints(init/final): 20000 / 13633
+[INFO   ] [2026-12-09 09:37:04] karios.matcher.klt - DX/DY(KLT) MEAN: -0.016304482 / -0.05314764
+[INFO   ] [2026-12-09 09:37:04] karios.matcher.klt - DX/DY(KLT) STD: 0.28959152 / 0.312839
+[WARNING] [2026-12-09 09:37:04] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:37:04] karios.api.core - Compute patch scores for 10762 points
+[INFO   ] [2026-12-09 09:37:07] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:37:07] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:37:07] karios.matcher.klt - Read mask at offset x 6000, y 6000, with tile size 4980, 4980
+[INFO   ] [2026-12-09 09:37:07] karios.matcher.klt - Nb valid pixels: 12357315/24800400
+[INFO   ] [2026-12-09 09:37:09] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:37:10] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:37:10] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:37:10] karios.matcher.klt - NbPoints(init/final): 20000 / 6776
+[INFO   ] [2026-12-09 09:37:10] karios.matcher.klt - DX/DY(KLT) MEAN: -0.06520523 / -0.16275176
+[INFO   ] [2026-12-09 09:37:10] karios.matcher.klt - DX/DY(KLT) STD: 0.49342653 / 0.48158327
+[WARNING] [2026-12-09 09:37:10] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:37:10] karios.api.core - Compute patch scores for 4215 points
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - Excluded 28 key points with no-data value 0.0 (monitored image)
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - Filtered 28/39717 key points (0.07% removed)
+[INFO   ] [2026-12-09 09:37:11] karios.accuracy_analysis.accuracy_statistics - score
+True     29414
+False    10275
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:37:11] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 29414 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:37:11] karios.accuracy_analysis.accuracy_statistics - Keep  74.11% of total match
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - NB of valid px 65290236
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:37:11] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:37:11] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:37:11] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:37:11] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:37:11] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:37:12] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:37:59] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Bin range (m)                   : [-82.68555 , 82.68555]
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.05%
+ Minimum    : -68.94
+ Maximum   : 82.69
+ Mean          : -0.31
+ Std Dev      : 2.90
+ Median       : -0.28
+Total Pixels: 29414
+Nbr of bins : 188
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.05%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.56
+ Std Dev      : 3.03
+ Median       : 0.38
+Total Pixels: 29414
+Nbr of bins : 172
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:37:59] karios.report.circular_error_plot - Total Number of Key Point : 29414
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.05%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -68.94 m
+        Max : 82.69 m
+        Mean : -0.31 m
+        Sigma : 2.90 m
+        RMSE : 2.91 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.56 m
+        Sigma : 3.03 m
+        RMSE : 3.08 m
+
+Global RMSE : 4.24 m
+CE @90 the percentile : 4.21 m
+CE @95 the percentile : 5.90 m
+[INFO   ] [2026-12-09 09:38:00] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:38:00] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:38:00] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:38:00] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:38:00] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:38:00] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:38:00] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:38:00] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:38:00] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:38:00] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:38:02] karios.api.core - No mask provided
+[INFO   ] [2026-12-09 09:38:02] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:38:02] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:38:02] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:38:02] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:38:03] karios.matcher.klt - Nb valid pixels: 35931482/36000000
+[INFO   ] [2026-12-09 09:38:05] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:38:06] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:38:07] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:38:07] karios.matcher.klt - NbPoints(init/final): 20000 / 9927
+[INFO   ] [2026-12-09 09:38:07] karios.matcher.klt - DX/DY(KLT) MEAN: -0.04472337 / -0.06387374
+[INFO   ] [2026-12-09 09:38:07] karios.matcher.klt - DX/DY(KLT) STD: 0.34137225 / 0.4226364
+[WARNING] [2026-12-09 09:38:07] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:38:07] karios.api.core - Compute patch scores for 7602 points
+[WARNING] [2026-12-09 09:38:07] karios.matcher.patch_scores - 59 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:38:09] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:38:09] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:38:09] karios.matcher.klt - Nb valid pixels: 29812895/29880000
+[INFO   ] [2026-12-09 09:38:10] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:38:11] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:38:12] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:38:12] karios.matcher.klt - NbPoints(init/final): 20000 / 11464
+[INFO   ] [2026-12-09 09:38:12] karios.matcher.klt - DX/DY(KLT) MEAN: -0.018522961 / -0.010232529
+[INFO   ] [2026-12-09 09:38:12] karios.matcher.klt - DX/DY(KLT) STD: 0.31945866 / 0.32430032
+[WARNING] [2026-12-09 09:38:12] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:38:12] karios.api.core - Compute patch scores for 8910 points
+[WARNING] [2026-12-09 09:38:12] karios.matcher.patch_scores - 76 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:38:15] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:38:15] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:38:15] karios.matcher.klt - Nb valid pixels: 29823626/29880000
+[INFO   ] [2026-12-09 09:38:17] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:38:18] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:38:19] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:38:19] karios.matcher.klt - NbPoints(init/final): 20000 / 11775
+[INFO   ] [2026-12-09 09:38:19] karios.matcher.klt - DX/DY(KLT) MEAN: -0.017773451 / -0.05944473
+[INFO   ] [2026-12-09 09:38:19] karios.matcher.klt - DX/DY(KLT) STD: 0.33270976 / 0.34805292
+[WARNING] [2026-12-09 09:38:19] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:38:19] karios.api.core - Compute patch scores for 9007 points
+[WARNING] [2026-12-09 09:38:19] karios.matcher.patch_scores - 41 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:38:21] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:38:22] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:38:22] karios.matcher.klt - Nb valid pixels: 24512411/24800400
+[INFO   ] [2026-12-09 09:38:23] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:38:24] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:38:24] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:38:24] karios.matcher.klt - NbPoints(init/final): 20000 / 5159
+[INFO   ] [2026-12-09 09:38:24] karios.matcher.klt - DX/DY(KLT) MEAN: -0.08194936 / -0.21087468
+[INFO   ] [2026-12-09 09:38:24] karios.matcher.klt - DX/DY(KLT) STD: 0.56801337 / 0.62965184
+[WARNING] [2026-12-09 09:38:24] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:38:25] karios.api.core - Compute patch scores for 3130 points
+[WARNING] [2026-12-09 09:38:25] karios.matcher.patch_scores - 8 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:38:25] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:38:26] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:38:26] karios.api.core - Filtered 0/38325 key points (0.00% removed)
+[INFO   ] [2026-12-09 09:38:26] karios.accuracy_analysis.accuracy_statistics - score
+True     28649
+False     9676
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:38:26] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 28649 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:38:26] karios.accuracy_analysis.accuracy_statistics - Keep  74.75% of total match
+[INFO   ] [2026-12-09 09:38:26] karios.api.core - NB of valid px 120264380
+[INFO   ] [2026-12-09 09:38:26] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:38:26] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:38:26] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:38:26] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:38:26] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:38:26] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:38:26] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:39:17] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Bin range (m)                   : [-65.390625 , 65.390625]
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.02%
+ Minimum    : -65.39
+ Maximum   : 63.45
+ Mean          : -0.26
+ Std Dev      : 2.84
+ Median       : -0.23
+Total Pixels: 28649
+Nbr of bins : 172
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.02%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.44
+ Std Dev      : 3.19
+ Median       : 0.25
+Total Pixels: 28649
+Nbr of bins : 170
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:39:17] karios.report.circular_error_plot - Total Number of Key Point : 28649
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.02%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -65.39 m
+        Max : 63.45 m
+        Mean : -0.26 m
+        Sigma : 2.84 m
+        RMSE : 2.86 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.44 m
+        Sigma : 3.19 m
+        RMSE : 3.22 m
+
+Global RMSE : 4.31 m
+CE @90 the percentile : 4.18 m
+CE @95 the percentile : 6.01 m
+[INFO   ] [2026-12-09 09:39:19] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:39:19] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:39:19] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:39:19] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:39:19] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:39:19] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:39:19] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:39:19] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:39:19] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:39:19] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:39:22] karios.api.core - Load raster mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.tif
+[INFO   ] [2026-12-09 09:39:22] karios.api.core - Raster mask loaded
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - Read mask at offset x 0, y 0, with tile size 6000, 6000
+[INFO   ] [2026-12-09 09:39:22] karios.matcher.klt - Nb valid pixels: 27864975/36000000
+[INFO   ] [2026-12-09 09:39:24] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:39:25] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:39:26] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:39:26] karios.matcher.klt - NbPoints(init/final): 20000 / 9392
+[INFO   ] [2026-12-09 09:39:26] karios.matcher.klt - DX/DY(KLT) MEAN: -0.0412458 / -0.07436855
+[INFO   ] [2026-12-09 09:39:26] karios.matcher.klt - DX/DY(KLT) STD: 0.36176765 / 0.4562631
+[WARNING] [2026-12-09 09:39:26] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:39:26] karios.api.core - Compute patch scores for 7249 points
+[WARNING] [2026-12-09 09:39:26] karios.matcher.patch_scores - 39 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:39:28] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:39:28] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:39:28] karios.matcher.klt - Read mask at offset x 0, y 6000, with tile size 6000, 4980
+[INFO   ] [2026-12-09 09:39:28] karios.matcher.klt - Nb valid pixels: 22344975/29880000
+[INFO   ] [2026-12-09 09:39:30] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:39:31] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:39:31] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:39:31] karios.matcher.klt - NbPoints(init/final): 20000 / 10130
+[INFO   ] [2026-12-09 09:39:31] karios.matcher.klt - DX/DY(KLT) MEAN: -0.030131228 / -0.026801493
+[INFO   ] [2026-12-09 09:39:31] karios.matcher.klt - DX/DY(KLT) STD: 0.35139486 / 0.36327305
+[WARNING] [2026-12-09 09:39:31] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:39:31] karios.api.core - Compute patch scores for 7737 points
+[WARNING] [2026-12-09 09:39:31] karios.matcher.patch_scores - 28 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:39:34] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:39:34] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:39:34] karios.matcher.klt - Read mask at offset x 6000, y 0, with tile size 4980, 6000
+[INFO   ] [2026-12-09 09:39:34] karios.matcher.klt - Nb valid pixels: 21846975/29880000
+[INFO   ] [2026-12-09 09:39:36] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:39:36] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:39:37] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:39:37] karios.matcher.klt - NbPoints(init/final): 20000 / 12257
+[INFO   ] [2026-12-09 09:39:37] karios.matcher.klt - DX/DY(KLT) MEAN: -0.018041743 / -0.059491843
+[INFO   ] [2026-12-09 09:39:37] karios.matcher.klt - DX/DY(KLT) STD: 0.32987154 / 0.33774397
+[WARNING] [2026-12-09 09:39:37] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:39:37] karios.api.core - Compute patch scores for 9558 points
+[WARNING] [2026-12-09 09:39:37] karios.matcher.patch_scores - 31 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:39:40] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:39:40] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:39:40] karios.matcher.klt - Read mask at offset x 6000, y 6000, with tile size 4980, 4980
+[INFO   ] [2026-12-09 09:39:40] karios.matcher.klt - Nb valid pixels: 17265375/24800400
+[INFO   ] [2026-12-09 09:39:41] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:39:42] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:39:43] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:39:43] karios.matcher.klt - NbPoints(init/final): 20000 / 5692
+[INFO   ] [2026-12-09 09:39:43] karios.matcher.klt - DX/DY(KLT) MEAN: -0.082120195 / -0.20037526
+[INFO   ] [2026-12-09 09:39:43] karios.matcher.klt - DX/DY(KLT) STD: 0.51632744 / 0.5561265
+[WARNING] [2026-12-09 09:39:43] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:39:43] karios.api.core - Compute patch scores for 3466 points
+[WARNING] [2026-12-09 09:39:43] karios.matcher.patch_scores - 7 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - Excluded 26 key points with no-data value 0.0 (monitored image)
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - Filtered 26/37471 key points (0.07% removed)
+[INFO   ] [2026-12-09 09:39:44] karios.accuracy_analysis.accuracy_statistics - score
+True     27995
+False     9450
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:39:44] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 27995 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:39:44] karios.accuracy_analysis.accuracy_statistics - Keep  74.76% of total match
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - NB of valid px 89084330
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:39:44] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:39:44] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:39:44] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:39:44] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:39:44] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:39:44] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:40:44] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Bin range (m)                   : [-65.390625 , 65.390625]
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.03%
+ Minimum    : -65.39
+ Maximum   : 63.45
+ Mean          : -0.29
+ Std Dev      : 2.87
+ Median       : -0.24
+Total Pixels: 27995
+Nbr of bins : 170
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:40:44] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.03%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.52
+ Std Dev      : 3.19
+ Median       : 0.30
+Total Pixels: 27995
+Nbr of bins : 168
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:40:45] karios.report.circular_error_plot - Total Number of Key Point : 27995
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.03%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -65.39 m
+        Max : 63.45 m
+        Mean : -0.29 m
+        Sigma : 2.87 m
+        RMSE : 2.89 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.52 m
+        Sigma : 3.19 m
+        RMSE : 3.23 m
+
+Global RMSE : 4.33 m
+CE @90 the percentile : 4.27 m
+CE @95 the percentile : 6.32 m
+[INFO   ] [2026-12-09 09:40:46] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:40:46] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:40:46] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:40:46] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:40:46] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_raster_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:40:46] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:40:46] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:40:46] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:40:46] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:40:46] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:40:48] karios.api.core - Load vector mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:40:48] karios.core.image - Rasterizing vector mask: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:40:49] karios.core.image - Vector mask rasterized successfully: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/vector_mask.tif
+[INFO   ] [2026-12-09 09:40:49] karios.api.core - Vector mask rasterized and loaded
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - Read mask at offset x 0, y 0, with tile size 6000, 6000
+[INFO   ] [2026-12-09 09:40:49] karios.matcher.klt - Nb valid pixels: 24029604/36000000
+[INFO   ] [2026-12-09 09:40:51] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:40:52] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:40:53] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:40:53] karios.matcher.klt - NbPoints(init/final): 20000 / 9161
+[INFO   ] [2026-12-09 09:40:53] karios.matcher.klt - DX/DY(KLT) MEAN: -0.053596117 / -0.08649502
+[INFO   ] [2026-12-09 09:40:53] karios.matcher.klt - DX/DY(KLT) STD: 0.36155733 / 0.4621359
+[WARNING] [2026-12-09 09:40:53] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:40:53] karios.api.core - Compute patch scores for 6883 points
+[INFO   ] [2026-12-09 09:40:55] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:40:55] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:40:55] karios.matcher.klt - Read mask at offset x 0, y 6000, with tile size 6000, 4980
+[INFO   ] [2026-12-09 09:40:55] karios.matcher.klt - Nb valid pixels: 19029564/29880000
+[INFO   ] [2026-12-09 09:40:56] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:40:57] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:40:58] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:40:58] karios.matcher.klt - NbPoints(init/final): 20000 / 10941
+[INFO   ] [2026-12-09 09:40:58] karios.matcher.klt - DX/DY(KLT) MEAN: -0.026429243 / -0.01473181
+[INFO   ] [2026-12-09 09:40:58] karios.matcher.klt - DX/DY(KLT) STD: 0.3320682 / 0.32290897
+[WARNING] [2026-12-09 09:40:58] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:40:58] karios.api.core - Compute patch scores for 8247 points
+[INFO   ] [2026-12-09 09:41:00] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:41:00] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:41:00] karios.matcher.klt - Read mask at offset x 6000, y 0, with tile size 4980, 6000
+[INFO   ] [2026-12-09 09:41:00] karios.matcher.klt - Nb valid pixels: 19029564/29880000
+[INFO   ] [2026-12-09 09:41:02] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:41:03] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:41:03] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:41:03] karios.matcher.klt - NbPoints(init/final): 20000 / 13484
+[INFO   ] [2026-12-09 09:41:03] karios.matcher.klt - DX/DY(KLT) MEAN: -0.01669537 / -0.050057728
+[INFO   ] [2026-12-09 09:41:03] karios.matcher.klt - DX/DY(KLT) STD: 0.2851414 / 0.31250295
+[WARNING] [2026-12-09 09:41:03] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:41:03] karios.api.core - Compute patch scores for 10475 points
+[INFO   ] [2026-12-09 09:41:07] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:41:07] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:41:07] karios.matcher.klt - Read mask at offset x 6000, y 6000, with tile size 4980, 4980
+[INFO   ] [2026-12-09 09:41:07] karios.matcher.klt - Nb valid pixels: 15069924/24800400
+[INFO   ] [2026-12-09 09:41:09] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:41:09] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:41:10] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:41:10] karios.matcher.klt - NbPoints(init/final): 20000 / 6502
+[INFO   ] [2026-12-09 09:41:10] karios.matcher.klt - DX/DY(KLT) MEAN: -0.06603335 / -0.17893025
+[INFO   ] [2026-12-09 09:41:10] karios.matcher.klt - DX/DY(KLT) STD: 0.49704182 / 0.52092355
+[WARNING] [2026-12-09 09:41:10] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:41:10] karios.api.core - Compute patch scores for 4031 points
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - Excluded 28 key points with no-data value 0.0 (monitored image)
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - Filtered 28/40088 key points (0.07% removed)
+[INFO   ] [2026-12-09 09:41:11] karios.accuracy_analysis.accuracy_statistics - score
+True     29623
+False    10437
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:41:11] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 29623 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:41:11] karios.accuracy_analysis.accuracy_statistics - Keep  73.95% of total match
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - NB of valid px 77005890
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:41:11] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:41:11] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:41:11] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:41:11] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:41:11] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:41:12] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:41:54] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:41:54] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:41:54] karios.report.circular_error_plot -  Bin range (m)                   : [-68.93555 , 68.93555]
+[INFO   ] [2026-12-09 09:41:54] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:41:54] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.04%
+ Minimum    : -68.94
+ Maximum   : 63.00
+ Mean          : -0.30
+ Std Dev      : 2.79
+ Median       : -0.28
+Total Pixels: 29623
+Nbr of bins : 180
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:41:55] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:41:55] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:41:55] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:41:55] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.04%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.53
+ Std Dev      : 3.07
+ Median       : 0.36
+Total Pixels: 29623
+Nbr of bins : 173
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:41:55] karios.report.circular_error_plot - Total Number of Key Point : 29623
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.04%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -68.94 m
+        Max : 63.00 m
+        Mean : -0.30 m
+        Sigma : 2.79 m
+        RMSE : 2.81 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.53 m
+        Sigma : 3.07 m
+        RMSE : 3.12 m
+
+Global RMSE : 4.20 m
+CE @90 the percentile : 4.21 m
+CE @95 the percentile : 5.88 m
+[INFO   ] [2026-12-09 09:41:56] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:41:56] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:41:56] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:41:56] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:41:56] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_vector_mask_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:41:56] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:41:56] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:41:56] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:41:56] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:41:56] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:41:58] karios.api.core - Load raster mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.tif
+[INFO   ] [2026-12-09 09:41:58] karios.api.core - Raster mask loaded
+[INFO   ] [2026-12-09 09:41:58] karios.api.core - Load vector mask file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:41:58] karios.core.image - Rasterizing vector mask: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/mask.geojson
+[INFO   ] [2026-12-09 09:41:58] karios.core.image - Vector mask rasterized successfully: /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/vector_mask.tif
+[INFO   ] [2026-12-09 09:41:58] karios.api.core - Vector mask rasterized and loaded
+[INFO   ] [2026-12-09 09:41:58] karios.api.core - Combining raster and vector masks with AND logic
+[INFO   ] [2026-12-09 09:41:59] karios.api.core - Mask combination: raster=89322300 valid pixels, vector=77158656 valid pixels, combined=65429820 valid pixels (AND logic)
+[INFO   ] [2026-12-09 09:41:59] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:41:59] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:41:59] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:41:59] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:41:59] karios.matcher.klt - Read mask at offset x 0, y 0, with tile size 6000, 6000
+[INFO   ] [2026-12-09 09:42:00] karios.matcher.klt - Nb valid pixels: 20826795/36000000
+[INFO   ] [2026-12-09 09:42:01] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:42:02] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:42:03] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:42:03] karios.matcher.klt - NbPoints(init/final): 20000 / 9014
+[INFO   ] [2026-12-09 09:42:03] karios.matcher.klt - DX/DY(KLT) MEAN: -0.048052423 / -0.095876426
+[INFO   ] [2026-12-09 09:42:03] karios.matcher.klt - DX/DY(KLT) STD: 0.37719396 / 0.46851975
+[WARNING] [2026-12-09 09:42:03] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:42:03] karios.api.core - Compute patch scores for 6814 points
+[INFO   ] [2026-12-09 09:42:04] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:42:04] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:42:04] karios.matcher.klt - Read mask at offset x 0, y 6000, with tile size 6000, 4980
+[INFO   ] [2026-12-09 09:42:04] karios.matcher.klt - Nb valid pixels: 16316955/29880000
+[INFO   ] [2026-12-09 09:42:05] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:42:06] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:42:07] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:42:07] karios.matcher.klt - NbPoints(init/final): 20000 / 10294
+[INFO   ] [2026-12-09 09:42:07] karios.matcher.klt - DX/DY(KLT) MEAN: -0.033070464 / -0.022269966
+[INFO   ] [2026-12-09 09:42:07] karios.matcher.klt - DX/DY(KLT) STD: 0.35735163 / 0.3452691
+[WARNING] [2026-12-09 09:42:07] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:42:07] karios.api.core - Compute patch scores for 7638 points
+[INFO   ] [2026-12-09 09:42:08] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:42:08] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:42:08] karios.matcher.klt - Read mask at offset x 6000, y 0, with tile size 4980, 6000
+[INFO   ] [2026-12-09 09:42:09] karios.matcher.klt - Nb valid pixels: 15928755/29880000
+[INFO   ] [2026-12-09 09:42:10] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:42:11] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:42:11] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:42:11] karios.matcher.klt - NbPoints(init/final): 20000 / 13633
+[INFO   ] [2026-12-09 09:42:11] karios.matcher.klt - DX/DY(KLT) MEAN: -0.016304482 / -0.05314764
+[INFO   ] [2026-12-09 09:42:11] karios.matcher.klt - DX/DY(KLT) STD: 0.28959152 / 0.312839
+[WARNING] [2026-12-09 09:42:11] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:42:11] karios.api.core - Compute patch scores for 10762 points
+[INFO   ] [2026-12-09 09:42:13] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:42:13] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:42:13] karios.matcher.klt - Read mask at offset x 6000, y 6000, with tile size 4980, 4980
+[INFO   ] [2026-12-09 09:42:13] karios.matcher.klt - Nb valid pixels: 12357315/24800400
+[INFO   ] [2026-12-09 09:42:15] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:42:15] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:42:16] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:42:16] karios.matcher.klt - NbPoints(init/final): 20000 / 6776
+[INFO   ] [2026-12-09 09:42:16] karios.matcher.klt - DX/DY(KLT) MEAN: -0.06520523 / -0.16275176
+[INFO   ] [2026-12-09 09:42:16] karios.matcher.klt - DX/DY(KLT) STD: 0.49342653 / 0.48158327
+[WARNING] [2026-12-09 09:42:16] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:42:16] karios.api.core - Compute patch scores for 4215 points
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - Excluded 28 key points with no-data value 0.0 (monitored image)
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - Filtered 28/39717 key points (0.07% removed)
+[INFO   ] [2026-12-09 09:42:17] karios.accuracy_analysis.accuracy_statistics - score
+True     29414
+False    10275
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:42:17] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 29414 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:42:17] karios.accuracy_analysis.accuracy_statistics - Keep  74.11% of total match
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - NB of valid px 65290236
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:42:17] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:42:17] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:42:17] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:42:17] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:42:17] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:42:17] karios.report.product_generator - KP vector product created
+[INFO   ] [2026-12-09 09:43:03] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Bin range (m)                   : [-82.68555 , 82.68555]
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Conf_Value : 0.40
+  %Conf Px   :0.05%
+ Minimum    : -68.94
+ Maximum   : 82.69
+ Mean          : -0.31
+ Std Dev      : 2.90
+ Median       : -0.28
+Total Pixels: 29414
+Nbr of bins : 188
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  pixel size                      : 10.0 m
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Bin range (m)                   : [-69.42139 , 69.42139]
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Optimal bin width computation, quare root (of data size) estimator method (sqrt)  
+[INFO   ] [2026-12-09 09:43:03] karios.report.circular_error_plot -  Conf_Value :0.40
+  %Conf Px   :0.05%
+ Minimum    : -69.42
+ Maximum   : 69.02
+ Mean          : 0.56
+ Std Dev      : 3.03
+ Median       : 0.38
+Total Pixels: 29414
+Nbr of bins : 172
+Normal Test : rejected
+[INFO   ] [2026-12-09 09:43:04] karios.report.circular_error_plot - Total Number of Key Point : 29414
+Confidence value : 0.40
+Percentage of Confident Pixels : 0.05%
+Pixel size : 10.0 m     EPSG: 32612
+
+Easting displacement (meter):
+        Min : -68.94 m
+        Max : 82.69 m
+        Mean : -0.31 m
+        Sigma : 2.90 m
+        RMSE : 2.91 m
+
+Northing displacement (meter):
+        Min : -69.42 m
+        Max : 69.02 m
+        Mean : 0.56 m
+        Sigma : 3.03 m
+        RMSE : 3.08 m
+
+Global RMSE : 4.24 m
+CE @90 the percentile : 4.21 m
+CE @95 the percentile : 5.90 m
+[INFO   ] [2026-12-09 09:43:05] karios.api.core - No DEM file provided, will not plot deviation regarding DEM
+[INFO   ] [2026-12-09 09:43:05] karios.report.html_report - Generating HTML report
+[INFO   ] [2026-12-09 09:43:05] karios.report.html_report - HTML report generated at /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/report.html
+[INFO   ] [2026-12-09 09:43:05] karios.cli.commands - Processing completed successfully
+[INFO   ] [2026-12-09 09:43:05] karios.cli.commands - Results written to /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_both_masks_comp/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04
+[INFO   ] [2026-12-09 09:43:05] karios.cli.commands - Start KARIOS 3.0.0
+[INFO   ] [2026-12-09 09:43:05] karios.cli.commands - Load config from file /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/processing_configuration.json
+[INFO   ] [2026-12-09 09:43:05] karios.cli.commands - Vector mask validation complete
+[WARNING] [2026-12-09 09:43:05] karios.api.core - Output dir /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04 already exists, some files could be overridden.
+[INFO   ] [2026-12-09 09:43:05] karios.api.core - Process /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_data/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif
+[INFO   ] [2026-12-09 09:43:07] karios.api.core - No mask provided
+[INFO   ] [2026-12-09 09:43:07] karios.matcher.klt - KLT...
+[INFO   ] [2026-12-09 09:43:07] karios.matcher.klt - 10980 10980
+[INFO   ] [2026-12-09 09:43:07] karios.matcher.klt - Laplacian polarity: 'normal' - no inversion before Laplacian
+[INFO   ] [2026-12-09 09:43:07] karios.matcher.klt - Tile: 0 0 (10980 10980)
+[INFO   ] [2026-12-09 09:43:07] karios.matcher.klt - Nb valid pixels: 35931482/36000000
+[INFO   ] [2026-12-09 09:43:09] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:43:10] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:43:10] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:43:10] karios.matcher.klt - NbPoints(init/final): 20000 / 9927
+[INFO   ] [2026-12-09 09:43:10] karios.matcher.klt - DX/DY(KLT) MEAN: -0.04472337 / -0.06387374
+[INFO   ] [2026-12-09 09:43:10] karios.matcher.klt - DX/DY(KLT) STD: 0.34137225 / 0.4226364
+[WARNING] [2026-12-09 09:43:10] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:43:10] karios.api.core - Compute patch scores for 7602 points
+[WARNING] [2026-12-09 09:43:10] karios.matcher.patch_scores - 59 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:43:12] karios.api.core - Write to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:43:12] karios.matcher.klt - Tile: 0 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:43:12] karios.matcher.klt - Nb valid pixels: 29812895/29880000
+[INFO   ] [2026-12-09 09:43:13] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:43:15] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:43:16] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:43:16] karios.matcher.klt - NbPoints(init/final): 20000 / 11464
+[INFO   ] [2026-12-09 09:43:16] karios.matcher.klt - DX/DY(KLT) MEAN: -0.018522961 / -0.010232529
+[INFO   ] [2026-12-09 09:43:16] karios.matcher.klt - DX/DY(KLT) STD: 0.31945866 / 0.32430032
+[WARNING] [2026-12-09 09:43:16] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:43:16] karios.api.core - Compute patch scores for 8910 points
+[WARNING] [2026-12-09 09:43:16] karios.matcher.patch_scores - 76 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:43:19] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:43:19] karios.matcher.klt - Tile: 6000 0 (10980 10980)
+[INFO   ] [2026-12-09 09:43:20] karios.matcher.klt - Nb valid pixels: 29823626/29880000
+[INFO   ] [2026-12-09 09:43:22] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:43:24] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:43:24] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:43:24] karios.matcher.klt - NbPoints(init/final): 20000 / 11775
+[INFO   ] [2026-12-09 09:43:24] karios.matcher.klt - DX/DY(KLT) MEAN: -0.017773451 / -0.05944473
+[INFO   ] [2026-12-09 09:43:24] karios.matcher.klt - DX/DY(KLT) STD: 0.33270976 / 0.34805292
+[WARNING] [2026-12-09 09:43:24] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:43:24] karios.api.core - Compute patch scores for 9007 points
+[WARNING] [2026-12-09 09:43:24] karios.matcher.patch_scores - 41 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:43:27] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:43:27] karios.matcher.klt - Tile: 6000 6000 (10980 10980)
+[INFO   ] [2026-12-09 09:43:27] karios.matcher.klt - Nb valid pixels: 24512411/24800400
+[INFO   ] [2026-12-09 09:43:29] karios.matcher.klt - Start tracking
+[INFO   ] [2026-12-09 09:43:30] karios.matcher.klt - Start KLT tracking, 1 levels, (25, 25) window size
+[INFO   ] [2026-12-09 09:43:30] karios.matcher.klt - Tracking finished
+[INFO   ] [2026-12-09 09:43:30] karios.matcher.klt - NbPoints(init/final): 20000 / 5159
+[INFO   ] [2026-12-09 09:43:30] karios.matcher.klt - DX/DY(KLT) MEAN: -0.08194936 / -0.21087468
+[INFO   ] [2026-12-09 09:43:30] karios.matcher.klt - DX/DY(KLT) STD: 0.56801337 / 0.62965184
+[WARNING] [2026-12-09 09:43:30] karios.api.core - Compute ZNCC for KP with KLT score > 0.40
+[INFO   ] [2026-12-09 09:43:30] karios.api.core - Compute patch scores for 3130 points
+[WARNING] [2026-12-09 09:43:30] karios.matcher.patch_scores - 8 points too close to image boundaries, skipped
+[INFO   ] [2026-12-09 09:43:31] karios.api.core - Append to csv /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/KLT_matcher_L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04.csv
+[INFO   ] [2026-12-09 09:43:31] karios.api.core - Monitored image no-data value: 0.0 (auto-applied)
+[INFO   ] [2026-12-09 09:43:31] karios.api.core - Filtered 0/38325 key points (0.00% removed)
+[INFO   ] [2026-12-09 09:43:31] karios.accuracy_analysis.accuracy_statistics - score
+True     28649
+False     9676
+Name: count, dtype: int64
+[INFO   ] [2026-12-09 09:43:31] karios.accuracy_analysis.accuracy_statistics - Size of Statistical Sample  : 28649 , by using confidence 0.4 
+[INFO   ] [2026-12-09 09:43:31] karios.accuracy_analysis.accuracy_statistics - Keep  74.75% of total match
+[INFO   ] [2026-12-09 09:43:31] karios.api.core - NB of valid px 120264380
+[INFO   ] [2026-12-09 09:43:31] karios.api.core - NB of total px 120560400
+[INFO   ] [2026-12-09 09:43:31] karios.accuracy_analysis.accuracy_statistics -  -- Compute Final Statistics :
+[INFO   ] [2026-12-09 09:43:31] karios.accuracy_analysis.accuracy_statistics - -- Update text file  : /home/gautier/tmp/claude-1000/s/648037280039/scratchpad/wt-merge/tests/end_to_end/test_results_masks/test_no_mask/L2F_T12SYH_20220824T175017_LS9_R035_B04_10m_T12SYH_20220514T175909_B04/correl_res.txt
+[INFO   ] [2026-12-09 09:43:31] karios.core.image - Monitored image pixel size: 10.0
+[INFO   ] [2026-12-09 09:43:32] karios.api.core - Matching confidence: reliable (100 %)
+[INFO   ] [2026-12-09 09:43:32] karios.report.product_generator - Create KP vector product
+[INFO   ] [2026-12-09 09:43:32] karios.report.product_generator - KP vector product created

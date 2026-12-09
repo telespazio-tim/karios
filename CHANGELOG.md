@@ -15,6 +15,60 @@
   `ce_scatter_limit` for the axes of the circular error scatter plot, which stays centered on
   zero. All are optional: older configuration files keep the previous behaviour. A minimum not
   below its maximum, or a limit not above zero, is rejected when the configuration is loaded.
+  They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
+  `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
+
+### Fix
+
+- **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
+  the color bar of the circular error scatter plot is labelled "Key point density": each key
+  point is colored by the number of key points in its cell of a 10 x 10 grid over the
+  displacements. The density is no longer negative (the interpolating spline undershot near
+  sparse cells), and the key points with the largest displacements are drawn again: out of the
+  grid cell centers they got no color and were left out of the plot.
+
+### CI/CD
+
+- **Markdown linter**: `markdownlint-cli2` checks every Markdown file (README, CHANGELOG, site
+  sources...) in a pre-commit hook and in the new *Markdown Lint* workflow, with the rules set in
+  `.markdownlint-cli2.yaml`. Existing files were fixed accordingly.
+- **Link checker**: `lychee` checks the links of every Markdown file, local files and anchors in a
+  pre-commit hook, external URLs too in the new *Links* workflow (also run weekly). Fixed the
+  broken links found: the README *Software User Manual* link, pointing to a deleted branch, the
+  four images of the site home page (`.PNG` files referenced as `.png`), and the heading anchors
+  of the site quickstart (`myst_heading_anchors`).
+
+## 3.0.0 [20261113]
+
+### breaking changes
+
+- `AccuracyAnalysis` (API) gets the fields `rmse`, `min_error`, `max_error`, `std_dev` and
+  `num_points`, required by the constructor; code building it by hand must pass them. They are
+  NaN (`num_points` 0) when no point is confident. Used by the QGIS plugin.
+- `karios process` and `karios align` exit with status 1 on error; they always exited with 0.
+- Inputs that read other data are refused: network paths (`/vsicurl`, `/vsis3`, `http://`...), VRT
+  and web-service rasters, and OGR VRT, WFS, database and GPSBabel vector masks. Convert them to a
+  plain file first.
+- `get_filename` sanitizes the names it returns: path traversal sequences are removed, characters
+  other than letters, digits, `_`, `.` and `-` become `_`, Windows reserved names get a `safe_`
+  prefix. The output folders of inputs with spaces or special characters are named differently.
+- Images in a geographic CRS or on a rotated grid are measured in pixels, unless
+  `--input-pixel-size` is given (see Fix).
+
+### Security
+
+- **HTML report escapes user values**: file names, title prefix, configuration values and product
+  names went unescaped into text and `href`/`src` attributes, so an image named
+  `<svg onload=...>.tif` ran script when `report.html` or `chips.html` was opened. Paths in links
+  are now percent-encoded segment by segment, which also fixes names with spaces, `#` or `?`.
+- **Dangerous inputs are refused before opening**: a `.tif` that was really a VRT could map any
+  local file into pixels, or make network requests. See breaking changes.
+- **`karios align` quotes the printed `gdalwarp` command** (`shlex.quote`), so a reference named
+  like `$(touch pwned).tif` cannot run in the shell it is pasted into.
+- **File name sanitization** in `get_filename` (see breaking changes).
+
+### New features
+
 - **Coarse-to-fine matching** (`--enable-coarse-to-fine`, off by default): descends the image pyramid explicitly instead of letting OpenCV recurse its own.
   Each level runs without internal recursion and passes down a displacement field fitted to
   that level's reliable points, so key points near data edges inherit a usable starting guess
@@ -24,9 +78,32 @@
   with `laplacian_kernel_size: "auto"`, which is rejected when the matcher is built, nor with
   `--enable-large-shift-detection`: both remove a coarse displacement, so combining them would
   correct it twice.
-- **Configurable pyramid depth** (`klt_matching.maxLevel`, default `3`): previously a source
+- **Configurable pyramid depth** (`klt_matching.maxLevel`, default `1`): previously a source
   constant. In the default matching mode this is the parameter that most affects results, since
   the lost edge band scales as `(matching_winsize / 2) * 2**maxLevel`.
+- **Laplacian options**: `laplacian_kernel_size: "auto"` picks the best kernel per image (the choice
+  is written back to the output configuration and shown in the report);
+  `laplacian_invert_polarity` (`false` / `true` / `"auto"`) inverts the monitored pixels so that
+  cross-sensor or signed-elevation pairs with opposite feature polarity can match, `"auto"` running
+  each tile both ways and keeping the better inlier ratio; `--laplacian-power` (0-1, default 1)
+  tunes the Laplacian binarization, 1 being near-binary, robust to gain and contrast differences
+  between sensors, and 0 a continuous signal.
+- **Vector mask, DN value filtering (`--no-value`) and no-data**: the no-data value declared by
+  each raster band is applied automatically, in the matching mask, the post-match DN filter and
+  the overview plot.
+- **Mutual information**: the normalized mutual information (NMI) is computed next to the ZNCC for
+  each key point; ZNCC and both mutual informations are computed in a single pass.
+- **Key point image chips** (`--generate-kp-chips`): raw and Laplacian chips of each selected key
+  point shown side by side in the *Chips* tab, with ZNCC and NMI, a sort bar and an XOR difference
+  on hover. Chips are georeferenced and packed into one `sprite.png` per folder (`sprite_idx`
+  column of `chips.csv`): about 4 PNGs instead of 400 for 100 key points.
+- **Optional downsampling of the inputs** (`image_downsampling.ratio`, default `1`, off): monitored
+  image, reference and mask are reduced by an integer factor with `block_reduce(np.nanmean)`,
+  no-data excluded from each block, before any other processing.
+- **`--debug` coverage plot** (`05_coverage.png`): key point density, empty cell ratio and
+  per-cell mean KLT score, ZNCC and NMI.
+- **New HTML report**: Summary / Products / Mosaic / Overlay / Chips tabs, the full processing
+  configuration in a collapsible block, inlined branding assets.
 - **DEM elevation in the CSV output**: when a DEM is given, the `KLT_matcher_*.csv` file gets an
   `alt` column with the DEM elevation at each key point. Resuming (`--resume`) from a CSV written
   without a DEM adds the column.
@@ -64,12 +141,9 @@
 
 ### Fix
 
-- **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
-  the color bar of the circular error scatter plot is labelled "Key point density": each key
-  point is colored by the number of key points in its cell of a 10 x 10 grid over the
-  displacements. The density is no longer negative (the interpolating spline undershot near
-  sparse cells), and the key points with the largest displacements are drawn again: out of the
-  grid cell centers they got no color and were left out of the plot.
+- `is_compatible_with` accepts the same CRS written with different WKT, and no longer crashes on a
+  missing spatial reference.
+- The report forces the Agg matplotlib backend; the CI declares rasterio as a conda dependency for the rasterio e2e test.
 - **`karios align` writes the original pixel values**: the aligned image was resampled by
   bilinear interpolation, which blends neighbouring pixels into values the sensor never measured.
   It is now resampled by nearest neighbour. The images warped for the estimation keep bilinear
@@ -158,6 +232,15 @@
   measured in pixels, unless `--input-pixel-size` is given. Their EPSG code is read too (it only
   was for projected CRS), so the key point GeoJSON is written, and the raster products copy the
   reference's full geotransform instead of dropping its rotation terms.
+- **Laplacian output no longer clips to near-binary**: `cv2.Laplacian`'s 8 bit output was clipped,
+  and `laplacian_to_uint8` discarded sparse edges on flat tiles; one stray pixel could also break
+  the matching of float inputs. `--laplacian-power` restores the near-binary behaviour on request.
+- **Plots and report**: the overview plot no longer crashes on a perfect match, `$` in names is
+  drawn as text instead of mathtext, the mean dx/dy by column plot is corrected, `"auto"` pixel
+  size is displayed with its unit.
+- **`output_directory` is coerced to `Path`** in `RuntimeConfiguration`.
+- **Chips beyond the right or bottom image boundary are skipped**, and the boundary check of the
+  ZNCC/NMI chips is no longer off by one.
 - **DEM plots no longer crash on matplotlib 3.8**: the shift-by-altitude plot passed `label` to
   `boxplot()`, which only accepts it from matplotlib 3.9, so every run with a DEM failed while
   generating reports.
@@ -182,17 +265,16 @@
   - is far more robust on cross-sensor pairs thanks to CLAHE preprocessing, SIFT descriptors, Lowe ratio + mutual cross-check, and ECC refinement on Sobel gradient magnitudes (sensor-invariant);
   - drops the equal-size input constraint;
   - renders the warped monitored image onto the reference's pixel grid so both outputs share a geotransform.
-
-### CI/CD
-
-- **Markdown linter**: `markdownlint-cli2` checks every Markdown file (README, CHANGELOG, site
-  sources...) in a pre-commit hook and in the new *Markdown Lint* workflow, with the rules set in
-  `.markdownlint-cli2.yaml`. Existing files were fixed accordingly.
-- **Link checker**: `lychee` checks the links of every Markdown file, local files and anchors in a
-  pre-commit hook, external URLs too in the new *Links* workflow (also run weekly). Fixed the
-  broken links found: the README *Software User Manual* link, pointing to a deleted branch, the
-  four images of the site home page (`.PNG` files referenced as `.png`), and the heading anchors
-  of the site quickstart (`myst_heading_anchors`).
+- **Python 3.9+ is genuinely supported**, and a CI job checks the syntax floor with `vermin`.
+- **Faster runs**: `scipy.stats` and `skimage` are imported where used (quicker CLI start), the key
+  point GeoJSON is built column by column, integer images are equalized by histogram once for the
+  mosaic and the overlay, and the report banner is re-encoded as WebP.
+- **Less log noise**: per-point and debug-leftover messages are gone.
+- **The processing configuration is copied to the output directory before the run**, so it is kept
+  when the run fails.
+- **Rasterized and combined masks are written with the outputs.**
+- **Overview plots use adaptive contrast**, and apply the mask and `--no-value`.
+- Codebase reformatted with black 26.3.1.
 
 ## 2.1.1 [20260218]
 

@@ -8,6 +8,8 @@
 
 KLT-based Algorithm for Registration of Images from Observing Systems (KARIOS)
 
+<https://github.com/user-attachments/assets/ae1c28ff-fe07-44b8-9548-ec22725a9573>
+
 ## Introduction
 
 In general, quality assessment processes are fundamental to appreciate how well data is fit for Earth Observation application purposes. Those assessments dedicated to geometric accuracy are rarely open to community. As a consequence, it is difficult to inter compare data based on the same processes and to compare results based on harmonized mapping accuracy metrics.
@@ -20,7 +22,7 @@ Image matching process does not follow traditional approach because it is based 
 
 As shown in the following picture, KARIOS makes KLT algorithm compatible with remote sensing images embedding suitable pre-processing (image filtering) and post-processing (outlier filtering).
 
-![functional representation](docs/images/algorithm.PNG)
+![functional representation](docs/images/algorithm.png)
 
 > As an optional and experimental feature, KARIOS has the capability to detect large shifts between images. If a large shift is detected, the monitored image is shifted according to the offsets found, and the KLT matching is applied
 >
@@ -32,15 +34,15 @@ Furthermore, KARIOS analyses displacements between the two input image grids in 
 
 ### Geometric Error overview
 
-![Geometric Error overview](docs/images/error_overview.PNG)
+![Geometric Error overview](docs/images/error_overview.png)
 
 ### Geometric accuracy report
 
-![Geometric accuracy report](docs/images/statistical_report.PNG)
+![Geometric accuracy report](docs/images/statistical_report.png)
 
 ### Geometric distortion analysis report
 
-![Geometric distortion analysis report](docs/images/disparity_map.PNG)
+![Geometric distortion analysis report](docs/images/disparity_map.png)
 
 The geometric accuracy report includes the following accuracy metrics, in both directions when relevant:
 
@@ -168,6 +170,14 @@ Recommendation:
   maximum, where a single outlier compresses everything else. Mark such pixels as
   no-data in the raster, or exclude them with `--no-value`.
 - Input files shall contain only one layer (band) of data, and the format shall be recognized by GDAL library.
+
+### Breaking changes in 3.0.0
+
+- **Refused inputs**: images and masks that read other data are refused. That covers network paths (`/vsicurl`, `/vsis3`, `http://`...), VRT and web-service rasters, and OGR VRT, WFS, database and GPSBabel vector masks. Convert them to a plain file (e.g. GeoTIFF) first.
+- **Exit status**: `karios process` and `karios align` exit with status 1 on error (they always exited with 0). Scripts can now rely on it.
+- **Output folder names**: names derived from the input files are sanitized. Path traversal sequences are removed, characters other than letters, digits, `_`, `.` and `-` become `_`, and Windows reserved names get a `safe_` prefix. Inputs with spaces or special characters get differently named output folders.
+- **Pixel units**: images in a geographic CRS or on a rotated grid are measured in pixels, unless `--input-pixel-size` is given.
+- **API**: `AccuracyAnalysis` has the new required fields `rmse`, `min_error`, `max_error`, `std_dev` and `num_points`. They are NaN (`num_points` is 0) when no key point is confident. Code that builds it by hand must pass them.
 
 ## CLI Usage
 
@@ -388,7 +398,7 @@ for monitored, reference, mask, dem in image_pairs:
 - **RuntimeConfiguration**: Output settings, processing flags, optional descriptions
 - **KariosAPI**: Main processing interface
 - **MatchResult**: Key point matches and image metadata
-- **AccuracyAnalysis**: Statistical metrics (CE90, RMSE, etc.)
+- **AccuracyAnalysis**: Statistical metrics: `mean_x`, `mean_y`, `std_x`, `std_y`, `ce90`, `ce95`, `rmse`, `min_error`, `max_error`, `std_dev` (standard deviation of the error), `num_points` (confident key points), `valid_pixels`, `total_pixels`, plus the `quality` confidence and the `summary_file` path
 - **ReportPaths**: Generated visualization and product file paths
 
 ## Configuration
@@ -479,6 +489,9 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
 - `theta_vmin` : KP theta error colorbar minimum in degrees, default `-180`
 - `theta_vmax` : KP theta error colorbar maximum in degrees, default `180`
 
+The KARIOS 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit` and `theta_max_limit` are still
+accepted, with a deprecation warning, as `shift_vmin`, `theta_vmin` and `theta_vmax`.
+
 #### `plot_configuration.shift` (shift by row/col group plot parameters)
 
 - `fig_size` : Size of the generated figure in inches
@@ -502,6 +515,9 @@ Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots con
   `-ce_scatter_limit` to `ce_scatter_limit` so that the plot stays centered, in meter (pixel
   when the resolution is unknown), `null` (default) for a limit computed from the data
 
+The KARIOS 3.0.0 keys `ce_auto_limit` and `ce_axes_limit` are still accepted, with a deprecation
+warning: `ce_auto_limit: false` sets `ce_scatter_limit` to `ce_axes_limit`.
+
 #### `plot_configuration.coverage` (Key point coverage plot parameters, `--debug` only)
 
 - `fig_size` : Height size of the generated figure in inches
@@ -520,7 +536,7 @@ KARIOS generates several types of outputs:
 #### Statistical Files
 
 - **CSV file**: Key points with dx/dy deviations and confidence scores (see [CSV Output section](#csv-output))
-- **correl_res.txt**: Summary statistics (RMSE, CE90, etc.)
+- **correl_res.txt**: Summary statistics (RMSE, min/max error, standard deviation, CE90, CE95, number of key points)
 - **summary.json**: Statistics (mean, standard deviation, CE90, CE95, valid pixels) and the matching confidence, machine readable (see [Matching Confidence section](#matching-confidence))
 
 #### Visualizations

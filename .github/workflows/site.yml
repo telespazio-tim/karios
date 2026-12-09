@@ -1,6 +1,8 @@
 name: Build and deploy website
 
-on: 
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # weekly external link check
   push:
     branches:
       - main
@@ -21,14 +23,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  site:
+  build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # push the built site to the gh-pages branch
+      contents: read
+      pages: read  # configure-pages reads the Pages site config
     # Only run if the release workflow completed successfully (for tags) or if it's a regular push/PR
     if: |
-      github.event_name != 'workflow_run' || 
+      github.event_name != 'workflow_run' ||
       github.event.workflow_run.conclusion == 'success'
     defaults:
       run:
@@ -42,16 +49,57 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install setuptools==75.1.0
-      - name: Sphinx build
+      - name: Check media referenced in raw HTML
+        working-directory: ./site/source
+        run: |
+          # Sphinx does not check <video src>/<img src> inside {raw} html blocks
+          rc=0
+          for f in $(find . -name '*.md'); do
+            for s in $(grep -oP '(?<=src=")[^"]+' "$f" | grep -v '^http'); do
+              [ -f "$(dirname "$f")/$s" ] || { echo "missing: $f -> $s"; rc=1; }
+            done
+          done
+          exit $rc
+      - name: Sphinx build (warnings are errors)
         run: |
           make html
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-        if: |
-          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-          (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
         with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site/build/html
-          force_orphan: true
+          path: ./site/build/html
+
+  linkcheck:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./site
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -r requirements.txt
+          pip install setuptools==75.1.0
+      - name: Check external links
+        run: make linkcheck SPHINXOPTS="-n --keep-going"
+
+  deploy:
+    needs: build
+    if: |
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run'&& github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write     # deploy to GitHub Pages
+      id-token: write  # verify the deployment origin
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,27 @@
+{
+  "monitored_image": "L2F_T12SYH_20220824T175017_LS9_R035_B04_10m.tif",
+  "reference_image": "T12SYH_20220514T175909_B04.tif",
+  "matched_points": 38325,
+  "valid_pixels": 120264380,
+  "total_pixels": 120560400,
+  "confidence_threshold": 0.4,
+  "statistics": {
+    "mean_x": -0.026334544643759727,
+    "mean_y": 0.044473692774772644,
+    "std_x": 0.28441908955574036,
+    "std_y": 0.3191182017326355,
+    "ce90": 4.184654712677002,
+    "ce95": 6.012944221496582
+  },
+  "quality": {
+    "confidence": 1.0,
+    "verdict": "reliable",
+    "detected_points": 80000,
+    "tracked_points": 38325,
+    "confident_points": 28649,
+    "tracking_ratio": 0.4790625,
+    "median_zncc": 0.860914573531017,
+    "coherent_fraction": 0.9773465042409857,
+    "reasons": []
+  }
+}

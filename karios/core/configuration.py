@@ -36,6 +36,56 @@ from karios.core.errors import ConfigurationError
 LOGGER = logging.getLogger(__name__)
 
 
+def _replace_v3_key(section: dict[str, Any], old: str, new: str, value: Any) -> None:
+    """Set `new` from the KARIOS 3.0.0 key `old`, unless `new` is already set."""
+    if new in section:
+        LOGGER.warning("Configuration key %s is deprecated and ignored: %s is set", old, new)
+        return
+    LOGGER.warning("Configuration key %s is deprecated, use %s", old, new)
+    section[new] = value
+
+
+def _migrate_v3_overview_keys(section: dict[str, Any]) -> dict[str, Any]:
+    """Map the KARIOS 3.0.0 overview plot keys to their replacements.
+
+    `shift_axes_min_limit` only applied without `shift_auto_axes_limit`;
+    `theta_min_limit` / `theta_max_limit` are `theta_vmin` / `theta_vmax`.
+    """
+    section = dict(section)
+    if "shift_axes_min_limit" in section:
+        value = section.pop("shift_axes_min_limit")
+        if not section.get("shift_auto_axes_limit", False):
+            _replace_v3_key(section, "shift_axes_min_limit", "shift_vmin", value)
+        else:
+            LOGGER.warning(
+                "Configuration key shift_axes_min_limit is deprecated, use shift_vmin"
+            )
+    for old, new in (("theta_min_limit", "theta_vmin"), ("theta_max_limit", "theta_vmax")):
+        if old in section:
+            _replace_v3_key(section, old, new, section.pop(old))
+    return section
+
+
+def _migrate_v3_ce_keys(section: dict[str, Any]) -> dict[str, Any]:
+    """Map the KARIOS 3.0.0 CE plot keys to `ce_scatter_limit`.
+
+    `ce_axes_limit` (default 5.0) only applied with `ce_auto_limit` false.
+    """
+    section = dict(section)
+    if "ce_auto_limit" not in section and "ce_axes_limit" not in section:
+        return section
+    auto = section.pop("ce_auto_limit", True)
+    limit = section.pop("ce_axes_limit", 5.0)
+    if auto:
+        LOGGER.warning(
+            "Configuration keys ce_auto_limit / ce_axes_limit are deprecated, "
+            "use ce_scatter_limit (null computes the limit from the data)"
+        )
+    else:
+        _replace_v3_key(section, "ce_auto_limit / ce_axes_limit", "ce_scatter_limit", limit)
+    return section
+
+
 def _check_limits(
     min_name: str, min_value: Optional[float], max_name: str, max_value: Optional[float]
 ) -> None:
@@ -262,7 +312,7 @@ class ProcessingConfiguration:
             **downsampling_dict
         )
         self.overview_plot_configuration = OverviewPlotConfiguration(
-            **config_dict["plot_configuration"]["overview"]
+            **_migrate_v3_overview_keys(config_dict["plot_configuration"]["overview"])
         )
         self.shift_plot_configuration = ShiftPlotConfiguration(
             **config_dict["plot_configuration"]["shift"]
@@ -271,7 +321,7 @@ class ProcessingConfiguration:
             **config_dict["plot_configuration"]["dem"]
         )
         self.ce_plot_configuration = CEPlotConfiguration(
-            **config_dict["plot_configuration"]["ce"]
+            **_migrate_v3_ce_keys(config_dict["plot_configuration"]["ce"])
         )
         # Optional: absent from older configuration files, defaults apply.
         self.coverage_plot_configuration = CoveragePlotConfiguration(
