@@ -42,3 +42,28 @@ def test_configured_axes_limit_is_centered():
     (xlim, ylim), _ = _scatter_limits(ce_scatter_limit=2.0)
     assert xlim == (-2.0, 2.0)
     assert ylim == (-2.0, 2.0)
+
+
+def test_every_key_point_gets_a_non_negative_density_color():
+    """Every key point is drawn, with a color that is a key point count.
+
+    A dense core with sparse outliers: out of the grid cell centers the
+    interpolation gives NaN (undrawn key point), and near sparse cells the
+    spline undershoots below 0.
+    """
+    rng = np.random.default_rng(0)
+    stats = Mock(spec=GeometricStat)
+    stats.v_x_th = np.concatenate([rng.normal(0, 0.3, 2000), rng.uniform(-6, 6, 20)])
+    stats.v_y_th = np.concatenate([rng.normal(0, 0.3, 2000), rng.uniform(-6, 6, 20)])
+    stats.compute_percentile.return_value = 0.5
+
+    conf = CEPlotConfiguration(fig_size=4, ce_scatter_colormap="jet")
+    plot = CircularErrorPlot(
+        conf, Mock(spec=GdalRasterImage), Mock(spec=GdalRasterImage), stats, None, None
+    )
+    axes = plot._figure.add_subplot()  # pylint: disable=protected-access
+    scatter = plot._ce_scatter(axes)  # pylint: disable=protected-access
+    plt.close(plot._figure)  # pylint: disable=protected-access
+    colors = np.ma.filled(scatter.get_array(), np.nan)
+    assert np.isfinite(colors).all()
+    assert (colors >= 0).all()

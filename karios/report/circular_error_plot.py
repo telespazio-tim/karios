@@ -35,6 +35,9 @@ from karios.report.commons import AbstractPlot
 
 logger = logging.getLogger(__name__)
 
+# Number of cells along each axis of the grid the CE scatter density is counted on.
+_DENSITY_BINS = 10
+
 
 def _rmse(mean, std, img_res=None):
     if img_res is not None:
@@ -173,7 +176,8 @@ class CircularErrorPlot(AbstractPlot):
             borderpad=0,
         )
 
-        self._figure.colorbar(scatter_plot, cax=cax, ticklocation="left")
+        colorbar = self._figure.colorbar(scatter_plot, cax=cax, ticklocation="left")
+        colorbar.set_label("Key point density")
 
     ####################################################
     # Local implementation
@@ -271,16 +275,23 @@ class CircularErrorPlot(AbstractPlot):
 
         plot_limit = np.max([v1, v2])
 
-        bins = 10
-        data, x_e, y_e = np.histogram2d(x, y, bins=bins)
+        # Color: number of key points in each cell of a grid over the displacements,
+        # interpolated at each key point.
+        data, x_e, y_e = np.histogram2d(x, y, bins=_DENSITY_BINS)
+        x_c = 0.5 * (x_e[1:] + x_e[:-1])
+        y_c = 0.5 * (y_e[1:] + y_e[:-1])
 
+        # Key points beyond the outer cell centers take the value at the grid edge:
+        # out of the grid, interpn gives NaN, which leaves the key point undrawn.
         z = interpn(
-            (0.5 * (x_e[1:] + x_e[:-1]), 0.5 * (y_e[1:] + y_e[:-1])),
+            (x_c, y_c),
             data,
-            np.vstack([x, y]).T,
+            np.vstack([np.clip(x, x_c[0], x_c[-1]), np.clip(y, y_c[0], y_c[-1])]).T,
             method="splinef2d",
             bounds_error=False,
         )
+        # The spline undershoots near sparse cells: a count is never negative.
+        z = np.clip(z, 0, None)
 
         # Sort the points by density, so that the densest points are plotted last
         idx = z.argsort()

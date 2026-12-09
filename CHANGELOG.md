@@ -59,6 +59,12 @@
 
 ### Fix
 
+- **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
+  the color bar of the circular error scatter plot is labelled "Key point density": each key
+  point is colored by the number of key points in its cell of a 10 x 10 grid over the
+  displacements. The density is no longer negative (the interpolating spline undershot near
+  sparse cells), and the key points with the largest displacements are drawn again: out of the
+  grid cell centers they got no color and were left out of the plot.
 - **`karios align` writes the original pixel values**: the aligned image was resampled by
   bilinear interpolation, which blends neighbouring pixels into values the sensor never measured.
   It is now resampled by nearest neighbour. The images warped for the estimation keep bilinear

@@ -25,6 +25,7 @@ These outputs show the pixel shift mean and standard deviation by rows and colum
 This output provides :
 
 * The circular error graph that gives a global view on the pixel shift distribution and the geometric shift tendencies, as well as the histograms in both directions with mean/sigma values.
+  Each key point is colored by the key point density around its displacement: the number of key points in its cell of a 10 x 10 grid over the displacements, as given on the color bar.
 * The global statistics: min, max, mean, STD, RMSE.
 * The radial error plot with circular error (90%/95%).
 
