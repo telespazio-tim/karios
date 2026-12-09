@@ -38,10 +38,8 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install -e .
-        pip install -r requirements_dev.txt
-        # Install tools needed for pre-commit checks
-        pip install black isort bandit pydocstyle pre-commit vermin
+        pip install --require-hashes -r ci/requirements-ci.txt  # hashed lock, see ci/requirements-ci.in
+        pip install --no-deps --no-build-isolation -e .  # dependencies come from conda
 
     - name: Run license headers check
       run: |

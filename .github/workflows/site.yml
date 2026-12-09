@@ -47,8 +47,7 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
-          pip install setuptools==75.1.0
+          pip install --require-hashes -r requirements-lock.txt  # hashed lock of requirements.txt
       - name: Check media referenced in raw HTML
         working-directory: ./site/source
         run: |
@@ -82,8 +81,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          pip install -r requirements.txt
-          pip install setuptools==75.1.0
+          pip install --require-hashes -r requirements-lock.txt  # hashed lock of requirements.txt
       - name: Check external links
         run: make linkcheck SPHINXOPTS="-n --keep-going"
 

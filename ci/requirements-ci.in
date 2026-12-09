@@ -1,0 +1,5 @@
+# Python tools installed by the Ubuntu, Windows and Code Quality workflows.
+# Regenerate ci/requirements-ci.txt after editing this file or requirements_dev.txt
+# (command at the top of ci/requirements-ci.txt).
+-r ../requirements_dev.txt
+pytest
