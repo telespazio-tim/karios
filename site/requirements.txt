@@ -5,7 +5,7 @@ sphinx>=7.3.7, <8
 myst-parser>=3.0.1
 # pip:
     # - ansys-sphinx-theme
-pydata-sphinx-theme>=0.15.2
+pydata-sphinx-theme>=0.19.0
 sphinx-design>=0.8.0
 # TODO : to install with pip
 sphinxcontrib-images>=1.0.1
