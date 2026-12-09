@@ -8,3 +8,7 @@ junit.xml
 build
 karios.egg-info
 dist
+
+# Run outputs (end-to-end tests, CLI log)
+*.log
+tests/end_to_end/test_results*/
