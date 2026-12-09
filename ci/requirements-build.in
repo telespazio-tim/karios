@@ -1,0 +1,5 @@
+# Build tools for the release workflow.
+# Regenerate ci/requirements-build.txt after editing (command at its top).
+build
+setuptools>=84.1.0
+wheel

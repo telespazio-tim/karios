@@ -13,6 +13,7 @@ updates:
   - package-ecosystem: pip
     directories:
       - /
+      - /ci
       - /site
     schedule:
       interval: weekly
