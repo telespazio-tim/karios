@@ -24,6 +24,11 @@ updates:
     groups:
       pip:
         patterns: ["*"]
+    ignore:
+      # Sphinx 9.1 (the site lock's version for Python < 3.13) requires docutils < 0.23:
+      # remove once the site moves to a Sphinx that accepts it.
+      - dependency-name: docutils
+        versions: [">=0.23"]
 
   # Keeps the digest pinned in ci/Dockerfile-test up to date.
   - package-ecosystem: docker
