@@ -166,6 +166,27 @@ with 0.8 (CE90 26.9 m): a higher threshold removes most outliers from the circul
 
 ![confidence_threshold examples](setting_confidence_threshold.png)
 
+zncc_threshold : minimum ZNCC (zero-mean normalized cross-correlation) of a key point's patches
+in both images for its displacement to be used in the circular error plot and stats, on top of
+`confidence_threshold`. `null` (default) applies no ZNCC selection.
+
+The KLT score tells how well the tracker converged; the ZNCC tells whether the two patches at
+the tracked position look alike. A displacement measured between patches that do not match is
+not a measure of the misregistration: leaving these key points out gives the precision (RMSE,
+CE90) of the displacements the images confirm. Key points without a ZNCC (constant patch) are
+left out too. ZNCC is not computed when a large shift was applied: the statistics then use
+`confidence_threshold` only, with a warning.
+
+This value does not impact the tracking.
+
+**Example.** Of the 10,084 key points above the default `confidence_threshold`, 8,504 have a
+ZNCC of at least 0.6 and 3,216 of at least 0.8. With 0.6 the standard deviation drops from
+0.22 / 0.25 pixel to 0.15 / 0.18 pixel (x / y) and CE90 from 27.7 m to 27.1 m: the farthest
+outliers are gone, up to 250 m away with the default against 70 m. 0.8 changes little more
+here while keeping a third of the key points.
+
+![zncc_threshold examples](setting_zncc_threshold.png)
+
 (plot-value-ranges)=
 
 ## Plot value ranges

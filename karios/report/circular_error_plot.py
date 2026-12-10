@@ -399,6 +399,11 @@ class CircularErrorPlot(AbstractPlot):
         text_list = [
             f"Total Number of Key Point : {self._stats.sample_pixel}",
             f"Confidence value : {self._stats.confidence:.2f}",
+            *(
+                [f"ZNCC threshold : {self._stats.zncc_threshold:.2f}"]
+                if self._stats.zncc_threshold is not None
+                else []
+            ),
             f"Percentage of Confident Pixels : {self._stats.percentage_of_pixel:.2f}%",
             "",
             f"{self._x_scatter_label}:",

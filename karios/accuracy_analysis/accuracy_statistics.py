@@ -44,6 +44,7 @@ class GeometricStat:
     ):
         self.valid = False
         self.confidence = config.confidence_threshold
+        self.zncc_threshold = config.zncc_threshold
         self.total_pixel = ""  # Valid Pixel included no background
         self.sample_pixel = ""  # Sample of pixel used for statistics
         self.min_x = ""
@@ -73,6 +74,18 @@ class GeometricStat:
         if carto:
             self.v_y = -self.v_y
         self.v_c = points["score"]  # vector of dc displacements
+        self.v_zncc = None  # ZNCC of the key points' patches, when a selection uses it
+        if self.zncc_threshold is not None:
+            if "zncc_score" in points.columns:
+                self.v_zncc = points["zncc_score"]
+            else:
+                # Not computed when a large shift was applied
+                logger.warning(
+                    "No ZNCC score: statistics keep key points by KLT score only, "
+                    "zncc_threshold %s is ignored",
+                    self.zncc_threshold,
+                )
+                self.zncc_threshold = None
         self.total_match = (self.v_x).shape[0]  # All pixels as input
         self.vx_th = np.array(self.v_x.shape).astype(float)
         self.vy_th = np.array(self.v_x.shape).astype(float)
@@ -80,7 +93,8 @@ class GeometricStat:
         self.apply_confidence(self.confidence)
 
     def apply_confidence(self, confidence_threshold):
-        """Filter vx , vy, vc to keep only records with score above confidence threshold.
+        """Filter vx , vy, vc to keep only records with score above confidence threshold,
+        and, with a ZNCC threshold, a ZNCC at least equal to it.
 
         Args:
           confidence_threshold:
@@ -92,6 +106,17 @@ class GeometricStat:
         self.confidence = confidence_threshold
 
         mas = vc.gt(confidence_threshold)
+        if self.v_zncc is not None:
+            # NaN ZNCC (constant patch, or not computed) does not pass
+            zncc_ok = self.v_zncc.ge(self.zncc_threshold)
+            logger.info(
+                "ZNCC threshold %s leaves out %s of the %s key points above confidence %s",
+                self.zncc_threshold,
+                int((mas & ~zncc_ok).sum()),
+                int(mas.sum()),
+                confidence_threshold,
+            )
+            mas = mas & zncc_ok
         logger.info(mas.value_counts())
 
         self.v_x_th = np.array((vx[mas]))

@@ -473,6 +473,11 @@ Refer to section [KLT param leverage](#klt-param-leverage) for details
 #### `processing_configuration.accuracy_analysis`
 
 - `confidence_threshold`: Minimum confidence score for statistical analysis. If `None`, not applied.
+- `zncc_threshold`: Minimum ZNCC of a key point's patches for its displacement to be used in
+  the statistics (RMSE, CE90, CE95, circular error plot), on top of `confidence_threshold`, from
+  -1 to 1. `null` (default) for no ZNCC selection. ZNCC is not computed when a large shift was
+  applied: the statistics then use `confidence_threshold` only, with a warning. Not to be
+  confused with `plot_configuration.coverage.zncc_threshold`, which only draws a contour.
 
 Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots control figure sizes, color maps, and axis limits.
 
@@ -605,7 +610,9 @@ Written next to `correl_res.txt`, with the statistics of the console summary (me
   "valid_pixels": 8963138,
   "total_pixels": 9000000,
   "confidence_threshold": 0.4,
+  "zncc_threshold": null,
   "statistics": {
+    "num_points": 5213,
     "mean_x": -0.0587,
     "mean_y": 0.1195,
     "std_x": 0.3005,

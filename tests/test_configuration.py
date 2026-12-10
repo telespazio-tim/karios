@@ -141,6 +141,14 @@ def test_accuracy_analysis_configuration():
     config = AccuracyAnalysisConfiguration(confidence_threshold=0.95)
 
     assert config.confidence_threshold == 0.95
+    assert config.zncc_threshold is None
+
+
+@pytest.mark.parametrize("zncc_threshold", [-1.5, 1.01])
+def test_accuracy_analysis_rejects_zncc_threshold_out_of_range(zncc_threshold):
+    """A ZNCC is between -1 and 1: a threshold out of it is a configuration error."""
+    with pytest.raises(ConfigurationError):
+        AccuracyAnalysisConfiguration(confidence_threshold=0.4, zncc_threshold=zncc_threshold)
 
 
 def test_shift_configuration():

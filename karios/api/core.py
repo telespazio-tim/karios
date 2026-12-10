@@ -424,7 +424,11 @@ class KariosAPI:
             "valid_pixels": int(accuracy.valid_pixels),
             "total_pixels": int(accuracy.total_pixels),
             "confidence_threshold": confidence_threshold,
+            # null when no ZNCC selection applied (not configured, or no ZNCC computed)
+            "zncc_threshold": accuracy.statistics.zncc_threshold,
             "statistics": {
+                # key points the statistics are computed on
+                "num_points": int(accuracy.num_points),
                 "mean_x": number(accuracy.mean_x),
                 "mean_y": number(accuracy.mean_y),
                 "std_x": number(accuracy.std_x),

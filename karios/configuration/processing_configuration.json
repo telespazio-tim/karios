@@ -19,7 +19,8 @@
       "outliers_filtering": false
     },
     "accuracy_analysis": {
-      "confidence_threshold": 0.4
+      "confidence_threshold": 0.4,
+      "zncc_threshold": null
     }
   },
   "plot_configuration": {

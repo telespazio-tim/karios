@@ -210,6 +210,16 @@ class AccuracyAnalysisConfiguration:
     """Accuracy analysis module configuration class"""
 
     confidence_threshold: float
+    zncc_threshold: Optional[float] = None
+    """Minimum ZNCC of a key point's patches for its displacement to enter the
+    statistics, on top of confidence_threshold. None: no ZNCC selection."""
+
+    def __post_init__(self):
+        if self.zncc_threshold is not None and not -1.0 <= self.zncc_threshold <= 1.0:
+            raise ConfigurationError(
+                f"accuracy_analysis.zncc_threshold ({self.zncc_threshold}) must be "
+                "between -1 and 1"
+            )
 
 
 @dataclass
