@@ -155,6 +155,8 @@ Requirements:
 
 - Input images grids should be comparable. **The user should take care of data preparation**.  
   That means geo coded images must have the same footprint, same geotransform information (same cartographic projection, i.e. EPSG code) and same resolution.
+  A reference finer by an integer factor on the same grid is block-reduced onto the monitored
+  grid, see [`image_downsampling.reduce_reference`](#processing_configurationimage_downsampling).
 - Image pixel resolution should also be square (same X, Y) and unit meter.
 
 > **This is also applicable** to DEM and mask files for compatibility requirements.
@@ -290,6 +292,7 @@ karios process monitored.tif reference.tif mask.tif \
 |--------|------|------------|
 | `--enable-large-shift-detection` | FLAG | Enable detection and correction of large pixel shifts. Mutually exclusive with `--enable-coarse-to-fine` |
 | `--enable-coarse-to-fine` | FLAG | Match by descending the image pyramid explicitly, keeping key points near data edges. Mutually exclusive with `--enable-large-shift-detection`, and not compatible with `laplacian_kernel_size: "auto"`. See [KLT param leverage](#maxlevel--coarse-to-fine-matching) |
+| `--no-reference-reduction` | FLAG | Reject a reference finer than the monitored image by an integer factor on the same grid instead of block-reducing it onto the monitored grid. See [`image_downsampling.reduce_reference`](#processing_configurationimage_downsampling) |
 | `--laplacian-power` | FLOAT [0.0-1.0] | Shape of the Laplacian rescale feeding the KLT tracker. `0` keeps it as the plain percentile-normalized value; `1` (default) saturates it to a near-binary response, deliberately reproducing the historical behaviour's cross-sensor matching robustness; values in between interpolate via a signed power law. |
 
 #### Logging Options
@@ -479,6 +482,20 @@ Refer to section [KLT param leverage](#klt-param-leverage) for details
   applied: the statistics then use `confidence_threshold` only, with a warning. Not to be
   confused with `plot_configuration.coverage.zncc_threshold`, which only draws a contour.
 
+#### `processing_configuration.image_downsampling`
+
+- `ratio`: Integer factor both images (and the mask) are block-reduced by before matching, `1`
+  (default) to keep them at full resolution.
+- `reduce_reference`: When the reference is not on the monitored grid but finer by an integer
+  factor, block-reduce it onto the monitored grid instead of rejecting the pair (default
+  `true`; `false`, or the `--no-reference-reduction` option, rejects such a pair). For example a Sentinel-2 10 m band against a Landsat 30 m image reframed on the same
+  tile: each 3 x 3 block of reference pixels becomes one 30 m pixel, their mean rounded as
+  sen2like and sen2cor do; a block holding a no-data pixel becomes no data. It applies only when
+  this is exact, with no resampling: same CRS, north-up grids, the same integer factor along
+  both axes, and the monitored footprint starting on a reference pixel corner inside the
+  reference. Otherwise the pair is rejected, with the reason. The reduced reference is written
+  to the output directory as `reduced_x<factor>_<reference>.tif`, and `ratio` applies after it.
+
 Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots control figure sizes, color maps, and axis limits.
 
 #### `plot_configuration.overview` (overview plot parameters)
@@ -612,7 +629,7 @@ Written next to `correl_res.txt`, with the statistics of the console summary (me
   "confidence_threshold": 0.4,
   "zncc_threshold": null,
   "statistics": {
-    "num_points": 5213,
+    "num_points": 5329,
     "mean_x": -0.0587,
     "mean_y": 0.1195,
     "std_x": 0.3005,

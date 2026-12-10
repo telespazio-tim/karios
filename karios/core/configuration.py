@@ -238,6 +238,12 @@ class ImageDownsamplingConfiguration:
     """
 
     ratio: int = 1
+    reduce_reference: bool = True
+    """When the reference is not on the monitored grid but finer by an integer
+    factor on the same CRS (e.g. Sentinel-2 10 m against a 30 m monitored image),
+    block-reduce it onto the monitored grid, as sen2like does, instead of
+    rejecting the pair. Applied before `ratio`. On by default; false, or the
+    --no-reference-reduction CLI option, rejects such a pair instead."""
 
 
 class ProcessingConfiguration:

@@ -9,6 +9,13 @@
 
 ### New features
 
+- **Block-reduce a finer reference onto the monitored grid**: a reference finer than the
+  monitored image by an integer factor on the same grid, such as a Sentinel-2 10 m band against
+  a Landsat image reframed at 30 m on the same tile, is now reduced by block averaging, as
+  sen2like does (`block_reduce` mean, rounded), instead of being rejected as incompatible. It
+  only applies when exact, without resampling; otherwise the error tells why. On by default:
+  `--no-reference-reduction`, or `processing_configuration.image_downsampling.reduce_reference:
+  false`, rejects such a pair as before, and the error then says the reduction would apply.
 - **Precision on ZNCC-confirmed displacements**: `processing_configuration.accuracy_analysis`
   gets `zncc_threshold` (`null` by default, no change). When set, the statistics (RMSE, CE90,
   CE95, circular error plot) only use the key points whose patches have a ZNCC at least equal

@@ -45,7 +45,11 @@ from karios.api.config import RuntimeConfiguration
 from karios.core.configuration import ProcessingConfiguration
 from karios.core.errors import KariosException
 from karios.core.image import GdalRasterImage, get_image_resolution, shift_image
-from karios.core.image_downsampling import downsample_raster
+from karios.core.image_downsampling import (
+    downsample_raster,
+    reduce_reference,
+    reference_reduction,
+)
 from karios.core.utils import get_filename
 from karios.matcher.klt import KLT
 from karios.matcher.large_offset import LargeOffsetMatcher
@@ -717,12 +721,46 @@ class KariosAPI:
         self._check_quality(monitored_image, reference_image)
 
         if not monitored_image.is_compatible_with(reference_image):
-            raise KariosException(f"""Monitored image geo info not compatible with reference image:
+            reduced_reference, hint = self._reduce_reference(reference_image, monitored_image)
+            if reduced_reference is None:
+                raise KariosException(
+                    f"""Monitored image geo info not compatible with reference image:
             * Monitored image : {monitored_image.image_information}
             * Reference image : {reference_image.image_information}
-            """)
+            {hint}"""
+                )
+            reference_image = reduced_reference
 
         return reference_image, monitored_image
+
+    def _reduce_reference(
+        self, reference_image: GdalRasterImage, monitored_image: GdalRasterImage
+    ) -> tuple[Optional[GdalRasterImage], str]:
+        """Block-reduce a finer reference onto the monitored grid, when enabled and exact.
+
+        Returns:
+            (reduced reference, "") or (None, a hint on why the pair is still
+            incompatible, for the error message)
+        """
+        ds_conf = self._processing_configuration.image_downsampling_configuration
+        enabled = ds_conf is not None and ds_conf.reduce_reference
+        if not enabled:
+            reduction, _ = reference_reduction(reference_image, monitored_image)
+            hint = (
+                f"The reference is {reduction[0]}x finer on the same grid and could be "
+                "block-reduced onto the monitored grid, but this is disabled: remove the "
+                "--no-reference-reduction option, or set "
+                "processing_configuration.image_downsampling.reduce_reference to true."
+                if reduction is not None
+                else ""
+            )
+            return None, hint
+        reduced, reason = reduce_reference(
+            reference_image, monitored_image, Path(self._runtime_configuration.output_directory)
+        )
+        if reduced is None:
+            return None, f"The reference cannot be block-reduced onto the monitored grid: {reason}."
+        return reduced, ""
 
     def _load_mask(
         self,

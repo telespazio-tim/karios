@@ -260,6 +260,14 @@ def cli() -> None:
     help="Match by descending the image pyramid explicitly, keeping key points near data edges",
 )
 @click.option(
+    "--no-reference-reduction",
+    is_flag=True,
+    help=(
+        "Reject a reference finer than the monitored image by an integer factor on the same "
+        "grid instead of block-reducing it onto the monitored grid"
+    ),
+)
+@click.option(
     "--laplacian-power",
     type=click.FloatRange(0.0, 1.0),
     default=1.0,
@@ -299,6 +307,7 @@ def process(
     dem_description: Optional[str],
     enable_large_shift_detection: bool,
     enable_coarse_to_fine: bool,
+    no_reference_reduction: bool,
     laplacian_power: float,
     no_log_file: bool,
     debug: bool,
@@ -348,6 +357,9 @@ def process(
         # Load configuration from file
         logger.info("Load config from file %s", conf)
         processing_configuration = ProcessingConfiguration.from_file(conf)
+        if no_reference_reduction:
+            logger.info("Reference block reduction disabled by --no-reference-reduction")
+            processing_configuration.image_downsampling_configuration.reduce_reference = False
 
         # Create output directory
         output_dir = out / f"{monitored_image.stem}_{reference_image.stem}"

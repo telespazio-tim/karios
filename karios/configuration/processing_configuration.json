@@ -21,6 +21,10 @@
     "accuracy_analysis": {
       "confidence_threshold": 0.4,
       "zncc_threshold": null
+    },
+    "image_downsampling": {
+      "ratio": 1,
+      "reduce_reference": true
     }
   },
   "plot_configuration": {

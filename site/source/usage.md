@@ -102,6 +102,7 @@ karios process monitored.tif reference.tif mask.tif dem.tif \
 |--------|------|------------|
 | `--enable-large-shift-detection` | FLAG | Enable detection and correction of large pixel shifts. |
 | `--enable-coarse-to-fine` | FLAG | Match by descending the image pyramid explicitly, keeping key points near data edges. Cannot be combined with `--enable-large-shift-detection` nor with `laplacian_kernel_size: "auto"`. See [Coarse-to-fine matching](#coarse-to-fine-matching). |
+| `--no-reference-reduction` | FLAG | Reject a reference finer than the monitored image by an integer factor on the same grid instead of block-reducing it onto the monitored grid, as sen2like does. The reduction is on by default, see `image_downsampling.reduce_reference` in the configuration. |
 | `--laplacian-power` | FLOAT 0–1 | Shape of the Laplacian rescale feeding the KLT tracker: `0` keeps it linear, `1` saturates it to a near-binary response [default: 1.0]. See [Laplacian tuning](#laplacian-tuning). |
 
 #### Logging Options
@@ -127,7 +128,8 @@ The processing configuration defines algorithm parameters and is loaded from JSO
 This configuration includes:
 
 - **KLT matching parameters**: Corner detection, window sizes, quality thresholds.
-- **Accuracy analysis settings**: Confidence thresholds for statistical calculations.  
+- **Accuracy analysis settings**: KLT confidence and ZNCC thresholds selecting the key points of the statistics.
+- **Image downsampling**: Integer downsampling of the inputs, and block reduction of a finer reference onto the monitored grid.
 - **Plot configurations**: Figure sizes, color maps, axis limits.
 - **Large shift detection**: Bias correction thresholds.
 
@@ -158,6 +160,11 @@ Refer to section [KLT param leverage](#klt-parameters-leverage) for details.
 
 - `processing_configuration.accuracy_analysis`
   - `confidence_threshold`: Minimum confidence score for statistical analysis. If `None`, not applied.
+  - `zncc_threshold`: Minimum ZNCC of a key point's patches for its displacement to be used in the statistics (RMSE, CE90, CE95, circular error plot), on top of `confidence_threshold`, from -1 to 1. `null` (default) for no ZNCC selection. It gives the precision of the displacements the images confirm: see the [example](cookbook/config.md#accuracy-analysis). ZNCC is not computed when a large shift was applied: the statistics then use `confidence_threshold` only, with a warning. Not to be confused with `plot_configuration.coverage.zncc_threshold`, which only draws a contour on the ZNCC map.
+
+- `processing_configuration.image_downsampling`
+  - `ratio`: Integer factor both images (and the mask) are block-reduced by before matching, `1` (default) to keep them at full resolution.
+  - `reduce_reference`: When the reference is not on the monitored grid but finer by an integer factor, block-reduce it onto the monitored grid instead of rejecting the pair (default `true`). See [Finer reference](#finer-reference).
 
 Plot configuration parameters for `overview`, `shift`, `dem`, and `ce` plots control figure sizes, color maps, and axis limits.
 
@@ -202,6 +209,7 @@ KARIOS generates several types of outputs:
 
 - **CSV file**: Key points with dx/dy deviations and confidence scores (see [CSV Output section](#csv-output))
 - **correl_res.txt**: Summary statistics (RMSE, min/max error, standard deviation, CE90, CE95, number of key points)
+- **summary.json**: Statistics and matching confidence, machine readable (see [summary.json section](#summaryjson))
 
 #### Visualizations
 
@@ -219,12 +227,53 @@ KARIOS generates several types of outputs:
 - **kp_delta.tif**: Two-band raster with dx/dy displacement values (if `--generate-intermediate-product`)
 - **kp_delta.json**: GeoJSON of key points with displacement vectors (if images are georeferenced, see [GeoJSON Output section](#geojson-output))
 - **chips/** directory: Directory with chip images of KP (see [Chip Images section](#chip-images-optional))
+- **reduced_x\<factor\>_\<reference\>.tif**: The reference block-reduced onto the monitored grid, when it was finer (see [Finer reference](#finer-reference))
 
 #### Configuration
 
 - Copy of the processing configuration used.
 
 ## Output File Formats
+
+### summary.json
+
+Written next to `correl_res.txt`, with the statistics of the console summary (mean and standard deviation in pixels, CE90 and CE95 in the image CRS unit when it has a pixel size, in pixels otherwise) and the matching confidence:
+
+```json
+{
+  "monitored_image": "mon.tif",
+  "reference_image": "ref.tif",
+  "matched_points": 7813,
+  "valid_pixels": 8963138,
+  "total_pixels": 9000000,
+  "confidence_threshold": 0.4,
+  "zncc_threshold": null,
+  "statistics": {
+    "num_points": 5329,
+    "mean_x": -0.0587,
+    "mean_y": 0.1195,
+    "std_x": 0.3005,
+    "std_y": 0.3976,
+    "ce90": 5.7159,
+    "ce95": 8.5424
+  },
+  "quality": {
+    "confidence": 1.0,
+    "verdict": "reliable",
+    "detected_points": 20000,
+    "tracked_points": 7813,
+    "confident_points": 5329,
+    "tracking_ratio": 0.39065,
+    "median_zncc": 0.851,
+    "coherent_fraction": 0.973,
+    "reasons": []
+  }
+}
+```
+
+- `zncc_threshold` is the ZNCC selection the statistics used, `null` when none applied (not configured, or no ZNCC computed after a large shift).
+- `statistics.num_points` is the number of key points the statistics are computed on: the confident points, minus those below `zncc_threshold` when set.
+- The confidence, the tracking ratio and the coherent fraction are fractions from 0 to 1, not percentages. Undefined values, the statistics without any key point above the confidence threshold or an indicator that is not available, are `null`.
 
 ### CSV Output
 
@@ -397,6 +446,66 @@ Understanding how input files relate to each other:
   - Same footprint and resolution
   - Same coordinate system (EPSG)
   - Same pixel grid alignment
+- A reference finer by an integer factor on the same grid is the exception: it is block-reduced onto the monitored grid (see [Finer reference](#finer-reference)).
+
+### Finer reference
+
+A reference finer than the monitored image by an integer factor, such as a Sentinel-2 10 m band against a Landsat image reframed at 30 m on the same tile, is block-reduced onto the monitored grid instead of being rejected, as sen2like does: each 3 x 3 block of reference pixels becomes one 30 m pixel, their mean rounded to the nearest integer for an integer image, which keeps its data type. A block holding a no-data pixel becomes no data.
+
+It only applies when the reduction is exact, without any resampling:
+
+- same coordinate system, on north-up grids;
+- the same integer factor, at least 2, along both axes;
+- the monitored footprint starts on a reference pixel corner and lies inside the reference.
+
+Otherwise the pair is rejected, and the error tells which condition fails. The reduced reference is written to the output directory as `reduced_x<factor>_<reference>.tif`, and is the reference the whole processing and the reports use. `image_downsampling.ratio` applies after it.
+
+#### Example
+
+A Landsat-8 B4 image reframed at 30 m on Sentinel-2 tile T31TFJ (monitored), against the 10 m
+Sentinel-2 B04 band of the same tile (reference), processed with the default configuration in
+two ways:
+
+- **No resampling**: the reference is kept at 10 m. For the grids to match, each 30 m Landsat-8
+  pixel is replicated into 3 x 3 pixels of 10 m, which creates no new value. Matching runs at
+  10 m.
+- **Reference reduction**: KARIOS block-reduces the reference to 30 m. Matching runs at 30 m.
+
+Without resampling, the sharp 10 m reference is matched against a monitored image that has no
+detail below 30 m. With the reduction, both images show the same level of detail.
+
+![Inputs of both runs: the 10 m reference and the replicated monitored image, the block-reduced reference and the 30 m monitored image](reference_reduction_closeups.png)
+
+Both runs find the same mean displacement, about -11 m easting and -18 m northing, but the
+reduction measures it with far more key points and less dispersion:
+
+| | No resampling (10 m) | Reference reduction (30 m) |
+| --- | --- | --- |
+| Key points tracked | 2,265 | 18,095 |
+| Key points in the statistics | 793 | 17,068 |
+| Mean easting / northing | -10.5 m / -17.6 m | -11.1 m / -17.8 m |
+| Sigma easting / northing | 7.6 m / 9.1 m | 4.0 m / 4.2 m |
+| CE90 | 30.6 m | 24.3 m |
+| Peak memory | 6.2 GB | 1.4 GB |
+
+The KLT parameters are in pixels and were not tuned for 10 m: the 25 pixel matching window,
+for instance, covers 250 m at 10 m against 750 m at 30 m.
+
+The circular error plots below scale their axes on their own data (about ±70 m without
+resampling, ±270 m with the reduction, which keeps a few far outliers).
+
+![Circular error plots of both runs](reference_reduction_ce.png)
+
+On the radial error maps, in pixels of each run (10 m and 30 m), the reduction spreads key
+points densely over the land, where the run without resampling leaves them sparse:
+
+![Radial error maps of both runs](reference_reduction_overview.png)
+
+The reduction is on by default. To reject such a pair instead, use the `--no-reference-reduction` option, or set `image_downsampling.reduce_reference` to `false` in the configuration:
+
+```bash
+karios process landsat_30m.tif sentinel2_10m.jp2 --no-reference-reduction
+```
 
 ### Mask Usage
 
@@ -428,6 +537,8 @@ KariosException: Monitored image geo info not compatible with reference image
 - Same pixel resolution
 - Same geographic extent
 - Same grid alignment
+
+The message ends with the reason when the reference is finer but cannot be block-reduced onto the monitored grid, or says the reduction would apply when it is disabled (see [Finer reference](#finer-reference)).
 
 #### Mask or DEM Compatibility Errors
 
@@ -470,6 +581,8 @@ karios process monitored.tif reference.tif --enable-large-shift-detection
 :::{important}
 This is still an experimental feature that may use significant memory for large images.
 :::
+
+ZNCC is not computed after a large shift correction: the `zncc_score` column is absent and `accuracy_analysis.zncc_threshold` is ignored, with a warning.
 
 ### Coarse-to-fine matching
 
