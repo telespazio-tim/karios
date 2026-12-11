@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from karios.matcher.mutual_info_service import MutualInfoService
-from karios.matcher.patch_scores import compute_patch_scores
+from karios.matcher.patch_scores import CHIP_SIZE, _histogram_bins, compute_patch_scores
 from karios.matcher.zncc_service import ZNCCService
 
 
@@ -119,3 +119,15 @@ def test_empty_selection_gives_empty_scores(rng):
     scores = compute_patch_scores(df, _image(array), _image(array))
 
     assert scores.empty and list(scores.columns) == ["zncc_score", "mutual_info_score", "mi_score"]
+
+
+@pytest.mark.parametrize("dtype", [np.uint16, np.int16, np.uint32, np.int32])
+@pytest.mark.parametrize("span", [1, 40, 300, 60000])
+def test_integer_patches_get_the_bins_of_their_float64_copy(rng, dtype, span):
+    """The per-span table (narrow spans) and per-pixel binning (wide ones) give the same bins."""
+    low = 0 if np.issubdtype(dtype, np.unsignedinteger) else -span // 2
+    values = rng.integers(low, low + span, (50, CHIP_SIZE**2), endpoint=True).astype(dtype)
+    values[3] = values[3, 0]  # a constant patch
+    values[7, : CHIP_SIZE**2 // 2] = low  # a patch mostly at its minimum
+
+    assert np.array_equal(_histogram_bins(values), _histogram_bins(values.astype(np.float64)))
