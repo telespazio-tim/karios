@@ -58,9 +58,9 @@ def _histogram_bins(values: NDArray) -> NDArray:
     so both mutual informations, one on the raw samples and one on their
     float64 copy, see the same bins.
     """
-    samples = values.astype(np.float64, copy=False)
-    lo = samples.min(axis=1)
-    hi = samples.max(axis=1)
+    # min and max before the float64 cast: it is monotone, so they are the same
+    lo = values.min(axis=1).astype(np.float64)
+    hi = values.max(axis=1).astype(np.float64)
     constant = lo == hi
     lo = np.where(constant, lo - 0.5, lo)
     hi = np.where(constant, hi + 0.5, hi)
@@ -70,13 +70,37 @@ def _histogram_bins(values: NDArray) -> NDArray:
     step = ((hi - lo) / MI_BINS)[:, None]
     lo = lo[:, None]
 
+    if values.dtype == np.uint8:
+        # A pixel's bin only depends on its value and its patch: bin the 256
+        # possible values of each patch, with the very same float64 arithmetic,
+        # then look every pixel up rather than binning each one
+        table = _bin_index(np.arange(256, dtype=np.float64)[None, :], lo, step)
+        rows = np.arange(len(values), dtype=np.intp)[:, None] * 256
+        return table.ravel()[rows + values]
+    return _bin_index(values.astype(np.float64, copy=False), lo, step)
+
+
+def _bin_index(samples: NDArray, lo: NDArray, step: NDArray) -> NDArray:
+    """int64 bin of `samples` per row, from each row's first edge `lo` and bin width `step`."""
     # Approximate bin, then corrected against the actual edges: a value is in
-    # bin k when edges[k] <= value < edges[k + 1], the last bin closed
-    bins = np.clip(np.floor((samples - lo) / step), 0, MI_BINS - 1)
-    bins -= (samples < bins * step + lo) & (bins > 0)
-    bins += (samples >= (bins + 1) * step + lo) & (bins < MI_BINS - 1)
-    bins = bins.astype(np.int64)
-    return bins
+    # bin k when edges[k] <= value < edges[k + 1], the last bin closed.
+    # In place, with the same operations as the plain expressions.
+    bins = samples - lo
+    bins /= step
+    np.floor(bins, out=bins)
+    np.clip(bins, 0, MI_BINS - 1, out=bins)
+    edge = bins * step
+    edge += lo
+    shift = np.less(samples, edge)
+    shift &= bins > 0
+    bins -= shift
+    np.add(bins, 1, out=edge)
+    edge *= step
+    edge += lo
+    np.greater_equal(samples, edge, out=shift)
+    shift &= bins < MI_BINS - 1
+    bins += shift
+    return bins.astype(np.int64)
 
 
 def _joint_histograms(ref: NDArray, mon: NDArray) -> NDArray:

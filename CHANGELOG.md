@@ -31,6 +31,12 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Faster patch scores**: the mutual information bins of 8-bit patches come from a table of
+  the 256 values of each patch instead of being computed for every pixel, 5 times faster, and
+  the other types bin in place, 1.3 times faster. Same bins, so the same scores.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
