@@ -31,6 +31,15 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Large shift detection in 2.7 GB instead of about 10 GB**: `--enable-large-shift-detection`
+  computes the same phase correlation shift as `skimage.registration.phase_cross_correlation`,
+  but from real FFTs (half spectra), in place, on all cores, and without the error metrics
+  KARIOS does not use. On a pair of Sentinel-2 10 m bands it takes about 4 s and 2.7 GB, where it
+  needed about 10 GB and was killed on a machine with 8 GB free. Same shifts as skimage on all
+  the cases tested.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):

@@ -28,7 +28,7 @@ As shown in the following picture, KARIOS makes KLT algorithm compatible with re
 >
 > To enable large shift detection, use `--enable-large-shift-detection` program argument.
 >
-> Please note that it could use lot of memory in case of large images such as Sentinel2 10 m bands, e.g. 11GB for band B04.
+> The detection itself needs about 2.7 GB on a pair of Sentinel-2 10 m bands (10980 x 10980 pixels), and grows with the number of pixels.
 
 Furthermore, KARIOS analyses displacements between the two input image grids in both line (along-track) and pixel (across-track) directions, providing user with the three following items:
 
