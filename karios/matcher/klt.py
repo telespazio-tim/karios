@@ -20,10 +20,11 @@
 
 from __future__ import annotations
 
+import copy
 import itertools
 import logging
 import os
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 
@@ -383,20 +384,60 @@ class KLT:
         self._log_polarity_setting()
 
         # iterate over N*N boxes : aim is to limit memory consumption.
-        for x_off in range(0, mon_img.x_size, self._conf.tile_size):
-            if x_off < self._conf.xStart:
-                continue
-
-            for y_off in range(0, mon_img.y_size, self._conf.tile_size):
-                # run matcher on tile
+        tiles = [
+            (x_off, y_off)
+            for x_off in range(0, mon_img.x_size, self._conf.tile_size)
+            if x_off >= self._conf.xStart
+            for y_off in range(0, mon_img.y_size, self._conf.tile_size)
+        ]
+        workers = min(self._conf.tile_workers, len(tiles))
+        if workers > 1:
+            yield from self._match_tiles_in_parallel(tiles, workers, mon_img, ref_img, mask)
+        else:
+            for x_off, y_off in tiles:
                 points = self._match_tile(x_off, y_off, mon_img, ref_img, mask)
-
-                if points is None:
-                    continue
-
-                yield points
+                if points is not None:
+                    yield points
 
         self._log_polarity_summary()
+
+    def _match_tiles_in_parallel(
+        self, tiles, workers, mon_img, ref_img, mask
+    ) -> Iterator[DataFrame]:
+        """`_match_tile` of each tile, `workers` at a time, yielded in tile order.
+
+        No more than `workers` tiles are in flight, so memory stays bounded
+        whatever the consumer's pace. Each tile runs on a copy of this matcher
+        with its own counters, merged back in tile order: the results do not
+        depend on which thread finishes first.
+        """
+        logger.info("Matching %s tiles, %s at a time", len(tiles), workers)
+
+        def run(tile):
+            worker = copy.copy(self)
+            worker.detected_points = 0
+            worker._auto_selected_ksizes = []  # pylint: disable=protected-access
+            worker._selected_polarities = []  # pylint: disable=protected-access
+            return worker._match_tile(*tile, mon_img, ref_img, mask), worker
+
+        remaining = iter(tiles)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            pending = deque(pool.submit(run, tile) for tile in itertools.islice(remaining, workers))
+            try:
+                while pending:
+                    points, worker = pending.popleft().result()
+                    tile = next(remaining, None)
+                    if tile is not None:
+                        pending.append(pool.submit(run, tile))
+                    self.detected_points += worker.detected_points
+                    # pylint: disable=protected-access
+                    self._auto_selected_ksizes.extend(worker._auto_selected_ksizes)
+                    self._selected_polarities.extend(worker._selected_polarities)
+                    if points is not None:
+                        yield points
+            finally:
+                for future in pending:
+                    future.cancel()
 
     def _match_tile(self, x_off, y_off, mon_img, ref_img, mask) -> DataFrame | None:
         logger.info("Tile: %s %s (%s %s)", x_off, y_off, mon_img.x_size, mon_img.y_size)

@@ -31,6 +31,13 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Tiles matched in parallel**: `processing_configuration.klt_matching` gets `tile_workers`
+  (`1` by default, no change), the number of tiles matched at the same time in parallel
+  threads. Results and their order do not depend on it. On a Sentinel-2 10 m pair cut in 16 tiles,
+  2 workers take the matching from 16 s to 12 s, for 0.8 GB instead of 0.7 GB.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
