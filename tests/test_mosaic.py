@@ -293,10 +293,35 @@ def test_integer_equalization_matches_the_sort(dtype, monkeypatch):
     img = _image(array)
 
     by_histogram = mosaic._to_gray(img, invalid)
+    # a float64 copy holds the same values exactly and always takes np.unique
+    by_sort = mosaic._to_gray(_image(array.astype(np.float64)), invalid)
     monkeypatch.setattr(mosaic, "MAX_HISTOGRAM_BINS", -1)
-    by_sort = mosaic._to_gray(img, invalid)
+    by_sort_forced = mosaic._to_gray(img, invalid)
 
     assert np.array_equal(by_histogram, by_sort)
+    assert np.array_equal(by_sort_forced, by_sort)
+
+
+@pytest.mark.parametrize("shape, tile", [((7, 5), 1), ((100, 257), 16), ((513, 300), 256)])
+def test_checkerboard_is_the_odd_tile_index_sum(shape, tile):
+    rows = np.arange(shape[0]) // tile
+    cols = np.arange(shape[1]) // tile
+
+    expected = (rows[:, np.newaxis] + cols[np.newaxis, :]) % 2 == 1
+
+    assert np.array_equal(checkerboard(shape, tile), expected)
+
+
+def test_tinted_checkerboard_takes_each_tile_from_its_image():
+    rng = np.random.default_rng(1)
+    mon_gray = rng.integers(0, 256, (90, 70)).astype(np.uint8)
+    ref_gray = rng.integers(0, 256, (90, 70)).astype(np.uint8)
+    tiles = checkerboard(mon_gray.shape, 8)
+
+    expected = mosaic._tint(mosaic.REFERENCE_HUE)[ref_gray]
+    expected[tiles] = mosaic._tint(mosaic.MONITORED_HUE)[mon_gray[tiles]]
+
+    assert np.array_equal(mosaic._tinted_checkerboard(mon_gray, ref_gray, tiles), expected)
 
 
 def test_shared_equalization_gives_the_same_outputs(tmp_path):

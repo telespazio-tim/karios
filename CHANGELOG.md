@@ -33,6 +33,13 @@
 
 ### Performance
 
+- **Faster mosaic, overlay and key point raster**: same pixels, sooner. On a Sentinel-2 10 m
+  pair, `--mosaic-tile-size` adds 5.6 s to a run instead of 13 s, `--generate-overlay` 6.8 s
+  instead of 9.7 s, and `--generate-intermediate-product` with `--generate-key-points-mask`
+  2.6 s instead of 8 s. 8 and 16-bit images are equalized through a lookup table, the
+  checkerboard and its tints are built without full-size temporaries, the lossless PNG written
+  when Pillow has no AVIF uses zlib level 3 (3% larger, 35% faster), and `kp_delta.tif` is
+  written by blocks of rows, both bands at once, which also halves its size.
 - **Faster error overview**: the monitored and reference images of `01_overview.png` are
   area-averaged to twice the size they are drawn at before matplotlib resamples them, instead of
   converting and resampling every pixel of the input. Their contrast is still computed on every

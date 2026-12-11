@@ -35,6 +35,7 @@ import numpy as np
 from PIL import Image, features
 
 from karios.core.image import GdalRasterImage
+from karios.core.radiometry import value_counts
 from karios.report.overview_plot import build_invalid_mask
 
 logger = logging.getLogger(__name__)
@@ -43,6 +44,10 @@ logger = logging.getLogger(__name__)
 # 10980 px scene, 90 keeps the mean error under 0.6 DN in 15 MB (60 MB as PNG),
 # and speed 8 encodes in 14 s instead of 39 s at the default 6 for 15% larger files
 MOSAIC_QUALITY = 90
+# Lossless PNG fallback, when Pillow has no AVIF: on a 10980 px mosaic, zlib
+# level 3 encodes in 5.5 s instead of 8.7 s at Pillow's default 6, for a 3%
+# larger file (level 1: 3.9 s, but 43% larger)
+MOSAIC_PNG_COMPRESS_LEVEL = 3
 MOSAIC_SPEED = 8
 # Full resolution chroma: in the overlay, the difference between the two images
 # lives in the chroma planes that the default 4:2:0 halves in both directions.
@@ -102,6 +107,20 @@ def _to_gray(img: GdalRasterImage, invalid: np.ndarray | None) -> np.ndarray:
     if invalid is not None:
         hidden |= invalid
 
+    counts = value_counts(array, hidden)
+    if counts is not None:
+        # 8 and 16-bit unsigned: the same ranks from the histogram of the kept
+        # pixels, applied to the whole array through a lookup table, with
+        # neither a gather of the kept pixels nor a scatter back
+        present = counts > 0
+        if not present.any():
+            return np.zeros(array.shape, dtype=np.uint8)
+        lut = np.zeros(counts.size, dtype=np.uint8)
+        lut[present] = _equalization_lut(np.cumsum(counts)[present])
+        gray = lut[array]
+        gray[hidden] = 0
+        return gray
+
     gray = np.zeros(array.shape, dtype=np.uint8)
     values = array[~hidden]
     if values.size == 0:
@@ -145,9 +164,11 @@ def checkerboard(shape: tuple[int, int], tile_size: int) -> np.ndarray:
     Returns:
         np.ndarray: boolean array of `shape`
     """
-    rows = np.arange(shape[0]) // tile_size
-    cols = np.arange(shape[1]) // tile_size
-    return (rows[:, np.newaxis] + cols[np.newaxis, :]) % 2 == 1
+    # (row + col) is odd when exactly one of them is: XOR of the parities,
+    # without a full-size integer sum
+    odd_rows = (np.arange(shape[0]) // tile_size) % 2 == 1
+    odd_cols = (np.arange(shape[1]) // tile_size) % 2 == 1
+    return odd_rows[:, np.newaxis] ^ odd_cols[np.newaxis, :]
 
 
 def srgb_to_oklab(rgb: np.ndarray) -> np.ndarray:
@@ -202,9 +223,12 @@ def _tinted_checkerboard(
     mon_gray: np.ndarray, ref_gray: np.ndarray, mon_tiles: np.ndarray
 ) -> np.ndarray:
     """RGB frame with the monitored image in red on `mon_tiles`, the reference in blue elsewhere."""
-    frame = _tint(REFERENCE_HUE)[ref_gray]
-    frame[mon_tiles] = _tint(MONITORED_HUE)[mon_gray[mon_tiles]]
-    return frame
+    # One lookup in a 512-entry table, reference tints first then monitored
+    # ones, rather than a full frame overwritten through a boolean mask
+    table = np.concatenate([_tint(REFERENCE_HUE), _tint(MONITORED_HUE)])
+    index = np.where(mon_tiles, mon_gray, ref_gray).astype(np.uint16)
+    index[mon_tiles] += 256
+    return table[index]
 
 
 def _overlay(red_gray: np.ndarray, cyan_gray: np.ndarray) -> np.ndarray:
@@ -225,7 +249,7 @@ def _write(mosaic: np.ndarray, output_stem: Path) -> Path:
         )
     else:
         output_file = output_stem.with_name(f"{output_stem.name}.png")
-        image.save(output_file, format="PNG")
+        image.save(output_file, format="PNG", compress_level=MOSAIC_PNG_COMPRESS_LEVEL)
     return output_file
 
 
