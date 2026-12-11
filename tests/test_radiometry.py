@@ -225,3 +225,17 @@ def test_laplacian_uniform_nonzero_response_does_not_divide_by_zero():
     value = int(out[0, 0])
     assert np.array_equal(out, np.full((8, 8), value, np.uint8))
     assert value > 128
+
+
+def test_laplacian_binary_fast_path_matches_the_general_formula():
+    """power >= 1 skips the percentile and float64 work: its output must still be
+    exactly what the signed power law gives at exponent 0, sign(y) * 127 + 128."""
+    rng = np.random.default_rng(0)
+    response = rng.normal(size=(64, 64)).astype(np.float32)
+    response[rng.random((64, 64)) < 0.2] = 0.0
+    expected = (np.sign(response) * 127.0 + 128.0).astype(np.uint8)
+
+    for power in (1.0, 1.5):
+        out = laplacian_to_uint8(response, power=power)
+        assert out.dtype == np.uint8
+        assert np.array_equal(out, expected)

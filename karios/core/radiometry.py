@@ -116,6 +116,16 @@ def laplacian_to_uint8(response: NDArray, percentile: float = 98.0, power: float
         NDArray: uint8 array of the same shape, 128 where the response is
             exactly zero.
     """
+    if power >= 1.0:
+        # exponent <= 0: every pixel maps to 128 + 127 * sign(response), whatever
+        # the bound, so skip the percentile and the full-tile float64
+        # temporaries of the general path (~1.3 GB and ~3 s on a 6000 px tile
+        # with margin). The result is identical for every finite response.
+        out = np.full(response.shape, 128, dtype=np.uint8)
+        out[response > 0] = 255
+        out[response < 0] = 1
+        return out
+
     abs_response = np.abs(response)
     bound = np.percentile(abs_response, percentile)
     if bound <= 0:
