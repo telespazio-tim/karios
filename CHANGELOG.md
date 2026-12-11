@@ -31,6 +31,15 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Automatic Laplacian kernel size without the memory blow-up**: `laplacian_kernel_size: "auto"`
+  tried its 25 kernel pairs in as many threads as the machine allowed, for no speed gain since
+  OpenCV already uses every core, and with up to 6 times the memory, mostly freed memory kept by
+  the per-thread allocator. The pairs are now tried one after the other, with the same results:
+  on Sentinel-2 10 m tiles cut in 2745 px, 0.75 GB instead of 5 GB, in the same time; with the
+  default configuration, 4.7 GB where it was killed above 6 GB.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):

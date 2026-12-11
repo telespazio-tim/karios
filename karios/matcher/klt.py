@@ -733,8 +733,11 @@ class KLT:
             )
             return (mon_ksize, ref_ksize), ratio, result
 
-        with ThreadPoolExecutor() as executor:
-            run_results = executor.map(lambda args: _run(*args), combinations)
+        # One combination at a time: OpenCV already spreads each tracking over
+        # all cores, so a thread per combination bought no speed, only memory
+        # (on 2745 px tiles, 4.8 GB with 16 threads, mostly freed memory kept
+        # by glibc's per-thread arenas, against 1.1 GB, for the same results)
+        run_results = [_run(*args) for args in combinations]
 
         scores: dict[tuple[int, int], float] = {}
         best_result = None
