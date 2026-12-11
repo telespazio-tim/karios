@@ -31,6 +31,12 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Tiles read from the loaded image**: once an image is in memory, the matcher copies its tiles
+  from it rather than decoding the file again, with the same pixels. On the 8-bit JPEG test pair
+  this saves only 0.65 s a run; on slower-to-decode files such as JPEG 2000 it saves more.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):

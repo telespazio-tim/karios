@@ -453,6 +453,21 @@ class GdalRasterImage:
         Returns:
           NDArray: extracted box in the image.
         """
+        if (
+            band_id == 1
+            and self._array is not None
+            and 0 <= x_off
+            and 0 <= y_off
+            and 0 < x_size
+            and 0 < y_size
+            and x_off + x_size <= self.x_size
+            and y_off + y_size <= self.y_size
+        ):
+            # Band 1 is already in memory (`array`): copy the box rather than
+            # decode the file again. A copy, as GDAL returns an array of its own.
+            # Other windows go to GDAL, which raises on those out of the raster.
+            return self._array[y_off : y_off + y_size, x_off : x_off + x_size].copy()
+
         with open_gdal_dataset(self.filepath) as dataset:
             band = dataset.GetRasterBand(band_id)
             data = band.ReadAsArray(x_off, y_off, x_size, y_size)
