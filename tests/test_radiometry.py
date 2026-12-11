@@ -3,8 +3,9 @@
 """Unit tests for the shared radiometric stretch."""
 
 import numpy as np
+import pytest
 
-from karios.core.radiometry import laplacian_to_uint8, to_uint8
+from karios.core.radiometry import fast_percentile, laplacian_to_uint8, to_uint8
 
 
 def _texture(size=64, seed=0):
@@ -225,3 +226,29 @@ def test_laplacian_uniform_nonzero_response_does_not_divide_by_zero():
     value = int(out[0, 0])
     assert np.array_equal(out, np.full((8, 8), value, np.uint8))
     assert value > 128
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint16])
+@pytest.mark.parametrize("size", [1, 2, 7, 1001])
+@pytest.mark.parametrize("q", [0, 0.5, 2, 50, 98, 99.5, 100, [2, 98], [0.5, 99.5]])
+def test_fast_percentile_is_np_percentile_bit_for_bit(dtype, size, q):
+    """The histogram percentile gives np.percentile's value, type and dtype."""
+    rng = np.random.default_rng(size)
+    for high in (1, 5, 256, np.iinfo(dtype).max):
+        array = rng.integers(0, high, size, endpoint=True).astype(dtype)
+        exclude = rng.random(size) < 0.3
+        exclude[0] = False
+        for excluded in (None, exclude):
+            kept = array if excluded is None else array[~excluded]
+            expected = np.percentile(kept, q)
+            got = fast_percentile(array, q, excluded)
+            assert type(got) is type(expected)
+            assert np.asarray(got).dtype == np.asarray(expected).dtype
+            assert np.array_equal(got, expected)
+
+
+def test_fast_percentile_falls_back_to_np_percentile_for_other_dtypes():
+    array = np.array([[1.5, -2.0], [7.25, 3.0]])
+    exclude = np.array([[False, True], [False, False]])
+
+    assert fast_percentile(array, 50, exclude) == np.percentile([1.5, 7.25, 3.0], 50)

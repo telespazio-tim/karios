@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 
+import cv2
 import numpy as np
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
@@ -29,12 +30,57 @@ from pandas import DataFrame, Series
 
 from karios.core.configuration import OverviewPlotConfiguration
 from karios.core.image import GdalRasterImage
+from karios.core.radiometry import percentile_from_counts, value_counts
 from karios.report.commons import AbstractPlot
 
 logger = logging.getLogger(__name__)
 
 # Color of the pixels hidden from the image displays (mask, no-data, --no-value)
 INVALID_PIXEL_COLOR = "magenta"
+
+# Displayed images are reduced to this many times the size of their axes, in
+# output pixels, before matplotlib resamples them: enough for its antialiasing
+# to stay unchanged, without converting and resampling a full 10980 px tile.
+DISPLAY_OVERSAMPLING = 2
+
+# Pixel types cv2.resize reduces as they are; others are reduced as float32.
+_CV2_RESIZE_DTYPES = (np.uint8, np.uint16, np.int16, np.float32)
+
+
+def reduce_for_display(
+    array: np.ndarray, invalid: np.ndarray | None, max_size: int
+) -> np.ndarray | np.ma.MaskedArray:
+    """Area-average an image down to at most `max_size` pixels per side, for display only.
+
+    A displayed pixel is hidden when any full-resolution pixel of its block is
+    invalid, so invalid areas never bleed into the valid pixels next to them.
+
+    Args:
+        array: 2D image data.
+        invalid: pixels hidden from the display, or None.
+        max_size: largest side of the result, in pixels.
+
+    Returns:
+        The image itself, masked where `invalid` is True, when it already fits;
+        otherwise its reduction, masked the same way.
+    """
+    height, width = array.shape
+    scale = max(height, width) / max_size
+    if scale <= 1:
+        return np.ma.masked_array(array, mask=invalid) if invalid is not None else array
+
+    size = (max(1, round(width / scale)), max(1, round(height / scale)))
+    data = array if array.dtype in _CV2_RESIZE_DTYPES else array.astype(np.float32)
+    reduced = cv2.resize(data, size, interpolation=cv2.INTER_AREA)
+    if invalid is None:
+        return reduced
+    # Exact "any" over each block, rows then columns, rather than an area
+    # average of the mask: that average is rounded, and one invalid pixel in a
+    # large block would round to zero
+    rows = (np.arange(size[1]) * height) // size[1]
+    cols = (np.arange(size[0]) * width) // size[0]
+    hidden = np.logical_or.reduceat(np.logical_or.reduceat(invalid, rows, axis=0), cols, axis=1)
+    return np.ma.masked_array(reduced, mask=hidden)
 
 
 def build_invalid_mask(
@@ -79,26 +125,39 @@ def display_range(img: GdalRasterImage, invalid: np.ndarray | None = None) -> tu
     Returns:
         tuple[float, float]: (v_min, v_max)
     """
-    if invalid is not None:
-        valid_pixels = img.array[np.isfinite(img.array) & (img.array != 0) & ~invalid]
+    # 8 and 16-bit unsigned images: the same percentiles from their histogram,
+    # with neither a sort nor a copy of the valid pixels
+    counts = value_counts(img.array, invalid)
+    if counts is not None:
+        counts[0] = 0
+        if counts.any():
+            v_min = percentile_from_counts(counts, 0.5, img.array.dtype)
+            v_max = percentile_from_counts(counts, 99.5, img.array.dtype)
+        else:
+            v_min = np.nanmin(img.array)
+            v_max = np.nanmax(img.array)
     else:
-        valid_pixels = img.array[np.isfinite(img.array) & (img.array != 0)]
+        if invalid is not None:
+            valid_pixels = img.array[np.isfinite(img.array) & (img.array != 0) & ~invalid]
+        else:
+            valid_pixels = img.array[np.isfinite(img.array) & (img.array != 0)]
 
-    if len(valid_pixels) > 0:
-        v_min = np.percentile(valid_pixels, 0.5)
-        v_max = np.percentile(valid_pixels, 99.5)
-    else:
-        v_min = np.nanmin(img.array)
-        v_max = np.nanmax(img.array)
+        if len(valid_pixels) > 0:
+            v_min = np.percentile(valid_pixels, 0.5)
+            v_max = np.percentile(valid_pixels, 99.5)
+        else:
+            v_min = np.nanmin(img.array)
+            v_max = np.nanmax(img.array)
 
-    logger.debug(
-        "%s : min %s / %s , max %s / %s",
-        img.filepath,
-        np.nanmin(img.array),
-        v_min,
-        np.nanmax(img.array),
-        v_max,
-    )
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(
+            "%s : min %s / %s , max %s / %s",
+            img.filepath,
+            np.nanmin(img.array),
+            v_min,
+            np.nanmax(img.array),
+            v_max,
+        )
     return v_min, v_max
 
 
@@ -220,12 +279,22 @@ class OverviewPlot(AbstractPlot):
 
         v_min, v_max = display_range(img, invalid)
 
-        display_array = (
-            np.ma.masked_array(img.array, mask=invalid) if invalid is not None else img.array
-        )
+        # Contrast above comes from every full-resolution pixel; only the
+        # drawing works on the reduced image. `extent` keeps the axes in
+        # full-resolution pixel coordinates.
+        bbox = axes.get_window_extent()
+        max_size = DISPLAY_OVERSAMPLING * int(np.ceil(max(bbox.width, bbox.height)))
+        display_array = reduce_for_display(img.array, invalid, max_size)
+        height, width = img.array.shape
         cmap = plt.get_cmap("gray").copy()
         cmap.set_bad(color=INVALID_PIXEL_COLOR)
-        axes.imshow(display_array, cmap=cmap, vmin=v_min, vmax=v_max)
+        axes.imshow(
+            display_array,
+            cmap=cmap,
+            vmin=v_min,
+            vmax=v_max,
+            extent=(-0.5, width - 0.5, height - 0.5, -0.5),
+        )
 
     def _plot_radial_error(self, axes: Axes) -> None:
         """Plot radial error with dedicated colorbar"""

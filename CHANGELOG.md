@@ -31,6 +31,20 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Faster error overview**: the monitored and reference images of `01_overview.png` are
+  area-averaged to twice the size they are drawn at before matplotlib resamples them, instead of
+  converting and resampling every pixel of the input. Their contrast is still computed on every
+  pixel, and the axes keep full resolution pixel coordinates. A displayed pixel is hidden as
+  invalid when any pixel it covers is, so small invalid areas now look a little larger than
+  before rather than disappearing.
+- **Percentiles from a histogram**: the overview contrast and the low dynamic range check take
+  the percentiles of 8 and 16-bit unsigned images from their histogram rather than from a sorted
+  copy of their pixels: same values, bit for bit. Together with the overview change, the
+  end-to-end test pair runs in 28 s instead of 35 s, and the report generation peaks at about
+  0.65 GB instead of 1.5 GB.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):

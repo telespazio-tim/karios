@@ -38,6 +38,93 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import NDArray
 
+# Pixel types whose percentiles come from a histogram rather than a sort.
+_HISTOGRAM_DTYPES = (np.uint8, np.uint16)
+# Pixels counted at once: np.bincount works on an int64 copy of its input.
+_COUNT_CHUNK_PIXELS = 1 << 22
+
+
+def value_counts(arr: NDArray, exclude: NDArray | None = None) -> NDArray | None:
+    """How many pixels of an 8 or 16-bit unsigned array hold each value.
+
+    Args:
+        arr: pixel data.
+        exclude: pixels left out of the counts where True, or None.
+
+    Returns:
+        NDArray | None: int64 counts indexed by value, None for any other dtype.
+    """
+    if arr.dtype not in _HISTOGRAM_DTYPES:
+        return None
+    counts = np.zeros(np.iinfo(arr.dtype).max + 1, dtype=np.int64)
+    flat = arr.reshape(-1)
+    excluded = exclude.reshape(-1) if exclude is not None else None
+    for start in range(0, flat.size, _COUNT_CHUNK_PIXELS):
+        chunk = flat[start : start + _COUNT_CHUNK_PIXELS]
+        if excluded is not None:
+            chunk = chunk[~excluded[start : start + _COUNT_CHUNK_PIXELS]]
+        counts += np.bincount(chunk, minlength=counts.size)
+    return counts
+
+
+def percentile_from_counts(counts: NDArray, q, dtype=np.uint8):
+    """np.percentile of the values a histogram counts, bit for bit.
+
+    Same "linear" method, indexes and interpolation as NumPy, read from the
+    cumulative counts instead of a partially sorted copy of every pixel.
+
+    Args:
+        counts: number of values equal to each index, as `value_counts` gives.
+        q: percentile or sequence of percentiles, in [0, 100].
+        dtype: type of the counted values, which NumPy interpolates from.
+
+    Returns:
+        np.float64 for a scalar `q`, else an array of float64.
+    """
+    total = int(counts.sum())
+    if total == 0:
+        raise ValueError("percentile of no value")
+    quantiles = np.asanyarray(np.true_divide(q, 100))
+    virtual = (total - 1) * quantiles
+    previous = np.asanyarray(np.floor(virtual))
+    following = np.asanyarray(previous + 1)
+    above = virtual >= total - 1
+    previous[above] = -1
+    following[above] = -1
+    below = virtual < 0
+    previous[below] = 0
+    following[below] = 0
+    previous = previous.astype(np.intp)
+    following = following.astype(np.intp)
+    gamma = np.asanyarray(virtual - previous)
+
+    # value of rank r (-1 being the last) in the sorted values: the first one
+    # whose cumulative count exceeds r
+    cumulative = np.cumsum(counts)
+    previous = np.where(previous < 0, total + previous, previous)
+    following = np.where(following < 0, total + following, following)
+    low = np.searchsorted(cumulative, previous, side="right").astype(dtype)
+    high = np.searchsorted(cumulative, following, side="right").astype(dtype)
+
+    # NumPy's _lerp, including its b - (b - a) * (1 - t) branch for t >= 0.5
+    diff = np.subtract(high, low)
+    result = np.asanyarray(np.add(low, diff * gamma))
+    np.subtract(high, diff * (1 - gamma), out=result, where=gamma >= 0.5, casting="unsafe")
+    return result[()] if result.ndim == 0 else result
+
+
+def fast_percentile(arr: NDArray, q, exclude: NDArray | None = None):
+    """np.percentile of the pixels of `arr` not excluded, from a histogram when the dtype allows.
+
+    Exactly np.percentile(arr[~exclude], q), only faster and without a
+    full-size copy for 8 and 16-bit unsigned arrays.
+    """
+    counts = value_counts(arr, exclude)
+    if counts is None:
+        return np.percentile(arr[~exclude] if exclude is not None else arr, q)
+    return percentile_from_counts(counts, q, arr.dtype)
+
+
 # Stretch bounds: low and high percentile of the finite pixels.
 DEFAULT_PERCENTILES = (2.0, 98.0)
 
