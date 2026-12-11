@@ -35,6 +35,7 @@ the outliers are.
 
 from __future__ import annotations
 
+import cv2
 import numpy as np
 from numpy.typing import NDArray
 
@@ -69,6 +70,21 @@ def to_uint8(arr: NDArray, percentiles: tuple[float, float] = DEFAULT_PERCENTILE
         return np.zeros(arr.shape, np.uint8)
 
     return np.clip((values - low) / (high - low) * 255.0, 0, 255).astype(np.uint8)
+
+
+def _sign_to_uint8(response: NDArray) -> NDArray:
+    """255 where `response` > 0, 1 where < 0, 128 elsewhere (zero or NaN)."""
+    if response.dtype == np.float32 and response.ndim == 2 and response.flags.c_contiguous:
+        # OpenCV's multithreaded compare and saturating arithmetic, 4x faster
+        # than numpy's masks on a 10980 px tile; the same bytes
+        out = cv2.compare(response, 0, cv2.CMP_GT)  # 255 where > 0, else 0
+        cv2.add(out, 128, dst=out)  # 255 stays 255 (saturated), 0 becomes 128
+        cv2.subtract(out, cv2.compare(response, 0, cv2.CMP_LT), dst=out)  # < 0: 128 -> 0
+        return cv2.max(out, 1, dst=out)  # 0 -> 1, leaving 128 and 255 alone
+    out = np.full(response.shape, 128, dtype=np.uint8)
+    out[response > 0] = 255
+    out[response < 0] = 1
+    return out
 
 
 def laplacian_to_uint8(response: NDArray, percentile: float = 98.0, power: float = 1.0) -> NDArray:
@@ -121,10 +137,7 @@ def laplacian_to_uint8(response: NDArray, percentile: float = 98.0, power: float
         # the bound, so skip the percentile and the full-tile float64
         # temporaries of the general path (~1.3 GB and ~3 s on a 6000 px tile
         # with margin). The result is identical for every finite response.
-        out = np.full(response.shape, 128, dtype=np.uint8)
-        out[response > 0] = 255
-        out[response < 0] = 1
-        return out
+        return _sign_to_uint8(response)
 
     abs_response = np.abs(response)
     bound = np.percentile(abs_response, percentile)

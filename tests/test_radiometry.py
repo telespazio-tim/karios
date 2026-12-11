@@ -3,6 +3,7 @@
 """Unit tests for the shared radiometric stretch."""
 
 import numpy as np
+import pytest
 
 from karios.core.radiometry import laplacian_to_uint8, to_uint8
 
@@ -239,3 +240,27 @@ def test_laplacian_binary_fast_path_matches_the_general_formula():
         out = laplacian_to_uint8(response, power=power)
         assert out.dtype == np.uint8
         assert np.array_equal(out, expected)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("layout", ["contiguous", "strided", "single row"])
+def test_laplacian_binary_fast_path_on_every_layout_and_special_value(dtype, layout):
+    """The OpenCV path (contiguous 2-D float32) and the numpy one give the same bytes,
+    NaN and signed zero included: 128 for both, as sign() would give."""
+    rng = np.random.default_rng(1)
+    response = rng.normal(size=(301, 257)).astype(dtype)
+    response[rng.random(response.shape) < 0.2] = 0.0
+    response.flat[:7] = [np.nan, np.inf, -np.inf, 0.0, -0.0, 1e-45, -1e-45]
+    if layout == "strided":
+        response = response[:, ::2]
+    elif layout == "single row":
+        response = response[:1]
+    expected = np.full(response.shape, 128, dtype=np.uint8)
+    expected[response > 0] = 255
+    expected[response < 0] = 1
+
+    out = laplacian_to_uint8(response, power=1.0)
+
+    assert out.dtype == np.uint8 and out.shape == response.shape
+    assert np.array_equal(out, expected)
+

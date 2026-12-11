@@ -58,6 +58,12 @@ def _to_uint8_legacy_minmax(arr: np.ndarray) -> np.ndarray:
         return arr
     arr_min, arr_max = float(np.nanmin(arr)), float(np.nanmax(arr))
     if arr_max > arr_min:
+        if arr.dtype == np.uint16:
+            # The same formula on each of the 65536 possible values, then one
+            # lookup: identical bytes without three full-tile float64
+            # temporaries (1 GB on a 10980 px tile)
+            values = np.arange(65536, dtype=np.uint16)
+            return ((values - arr_min) / (arr_max - arr_min) * 255).astype(np.uint8)[arr]
         return ((arr - arr_min) / (arr_max - arr_min) * 255).astype(np.uint8)
     return np.zeros_like(arr, dtype=np.uint8)
 

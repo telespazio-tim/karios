@@ -12,7 +12,12 @@ import numpy as np
 import pytest
 
 from karios.core.configuration import KLTConfiguration
-from karios.matcher.klt import _laplacian, _stretch, klt_tracker
+from karios.matcher.klt import (
+    _laplacian,
+    _stretch,
+    _to_uint8_legacy_minmax,
+    klt_tracker,
+)
 
 
 def _conf():
@@ -111,3 +116,25 @@ def test_integer_input_keeps_its_existing_conversion():
 
     expected = ((ref - ref.min()) / (ref.max() - ref.min()) * 255).astype(np.uint8)
     assert np.array_equal(stretched, expected)
+
+
+def _minmax_formula(arr):
+    arr_min, arr_max = float(arr.min()), float(arr.max())
+    if arr_max > arr_min:
+        return ((arr - arr_min) / (arr_max - arr_min) * 255).astype(np.uint8)
+    return np.zeros(arr.shape, dtype=np.uint8)
+
+
+@pytest.mark.parametrize("dtype", [np.uint16, np.int16, np.uint32])
+@pytest.mark.parametrize("value_range", [(0, 65535), (300, 4100), (1000, 1001), (7, 7)])
+def test_integer_stretch_keeps_the_minmax_formula(dtype, value_range):
+    """The uint16 lookup table gives what the per-pixel formula gives, byte for byte."""
+    low, high = value_range
+    rng = np.random.default_rng(low)
+    arr = rng.integers(low, high, (123, 77), endpoint=True).astype(dtype)
+    arr.flat[:2] = (low, high)
+
+    for view in (arr, arr[3:90, 5:60], arr[:, ::3]):
+        out = _to_uint8_legacy_minmax(view)
+        assert out.dtype == np.uint8
+        assert np.array_equal(out, _minmax_formula(view))
