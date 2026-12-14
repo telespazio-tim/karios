@@ -5,9 +5,13 @@
 from unittest.mock import Mock, patch
 
 import numpy as np
+import pytest
+from skimage.registration import (
+    phase_cross_correlation as skimage_phase_cross_correlation,
+)
 
 from karios.core.image import GdalRasterImage
-from karios.matcher.large_offset import LargeOffsetMatcher
+from karios.matcher.large_offset import LargeOffsetMatcher, phase_cross_correlation
 
 
 def test_large_offset_matcher_initialization():
@@ -128,6 +132,54 @@ def test_large_offset_matcher_attributes():
     assert hasattr(matcher, "_mon")
     assert matcher._ref == mock_ref_image
     assert matcher._mon == mock_mon_image
+
+
+def _textured(shape, seed=0):
+    rng = np.random.default_rng(seed)
+    return (rng.random(shape) * 255).astype(np.uint8)
+
+
+@pytest.mark.parametrize("shape", [(64, 64), (101, 77), (256, 255)])
+@pytest.mark.parametrize("shift", [(0, 0), (3, -7), (-20, 11), (31, 30), (-40, -38)])
+def test_phase_cross_correlation_finds_a_known_shift_like_skimage(shape, shift):
+    """Same shift as skimage, including shifts past half the size (wrapped negative)."""
+    reference = _textured(shape)
+    moving = np.roll(reference, shift, axis=(0, 1))
+
+    got = phase_cross_correlation(moving, reference)[0]
+
+    assert got.dtype == np.float64
+    assert np.array_equal(got, skimage_phase_cross_correlation(moving, reference)[0])
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_phase_cross_correlation_matches_skimage_on_unrelated_noise(seed):
+    """Without a real match the peak is wherever noise puts it: still skimage's peak."""
+    reference = _textured((90, 120), seed)
+    moving = _textured((90, 120), seed + 100)
+
+    got = phase_cross_correlation(moving, reference)[0]
+
+    assert np.array_equal(got, skimage_phase_cross_correlation(moving, reference)[0])
+
+
+def test_phase_cross_correlation_ignores_single_row_axes():
+    row = _textured((1, 50))
+
+    got = phase_cross_correlation(np.roll(row, 4, axis=1), row)[0]
+
+    assert got.tolist() == [0.0, 4.0]
+
+
+def test_phase_cross_correlation_rejects_nan_and_shape_mismatch():
+    image = _textured((32, 32)).astype(np.float32)
+    with_nan = image.copy()
+    with_nan[3, 3] = np.nan
+
+    with pytest.raises(ValueError, match="NaN"):
+        phase_cross_correlation(with_nan, image)
+    with pytest.raises(ValueError, match="same shape"):
+        phase_cross_correlation(image, image[:, :31])
 
 
 if __name__ == "__main__":

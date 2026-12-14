@@ -71,6 +71,12 @@
   (`1` by default, no change), the number of tiles matched at the same time in parallel
   threads. Results and their order do not depend on it. On a Sentinel-2 10 m pair cut in 16 tiles,
   2 workers take the matching from 16 s to 12 s, for 0.8 GB instead of 0.7 GB.
+- **Large shift detection in 2.7 GB instead of about 10 GB**: `--enable-large-shift-detection`
+  computes the same phase correlation shift as `skimage.registration.phase_cross_correlation`,
+  but from real FFTs (half spectra), in place, on all cores, and without the error metrics
+  KARIOS does not use. On a pair of Sentinel-2 10 m bands it takes about 4 s and 2.7 GB, where it
+  needed about 10 GB and was killed on a machine with 8 GB free. Same shifts as skimage on all
+  the cases tested.
 
 ### Fix
 
