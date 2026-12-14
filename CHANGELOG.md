@@ -60,6 +60,9 @@
   copy of their pixels: same values, bit for bit. Together with the overview change, the
   end-to-end test pair runs in 28 s instead of 35 s, and the report generation peaks at about
   0.65 GB instead of 1.5 GB.
+- **Faster patch scores**: the mutual information bins of 8-bit patches come from a table of
+  the 256 values of each patch instead of being computed for every pixel, 5 times faster, and
+  the other types bin in place, 1.3 times faster. Same bins, so the same scores.
 
 ### Fix
 

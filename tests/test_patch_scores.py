@@ -82,6 +82,24 @@ def test_scores_match_the_per_point_functions(rng, dtypes, caplog):
         )
 
 
+@pytest.mark.parametrize("mon_dtype", [np.uint8, np.uint16])
+def test_uint8_scores_match_the_per_point_functions(rng, mon_dtype, caplog):
+    """8-bit patches are binned through a per-patch lookup table: same scores."""
+    caplog.set_level(logging.CRITICAL)
+    base = rng.integers(0, 256, (300, 300))
+    ref = base.astype(np.uint8)
+    mon = np.roll(base, 3, axis=1).astype(mon_dtype)
+    ref[90:150, 90:150] = ref.flat[0]  # constant patches
+    ref[160:200, 160:200] //= 37  # few distinct values
+    df = _points(rng)
+
+    got = compute_patch_scores(df, _image(mon), _image(ref))
+    expected = _per_point(df, _image(mon), _image(ref))
+
+    for column in ["zncc_score", "mutual_info_score", "mi_score"]:
+        np.testing.assert_allclose(got[column], expected[column], rtol=0, atol=1e-12)
+
+
 def test_points_leaving_either_image_are_nan(rng):
     array = rng.integers(0, 4000, (100, 100)).astype(np.uint16)
     df = pd.DataFrame(
