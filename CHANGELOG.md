@@ -63,6 +63,10 @@
 - **Faster patch scores**: the mutual information bins of 8-bit patches come from a table of
   the 256 values of each patch instead of being computed for every pixel, 5 times faster, and
   the other types bin in place, 1.3 times faster. Same bins, so the same scores.
+- **Faster 16-bit patch scores**: 16 and 32-bit patches are binned through one table of the
+  values each patch spans, from its minimum to its maximum, when those hold fewer values than the
+  patches hold pixels. On a Sentinel-2 10 m JPEG 2000 pair the spans hold 10 times fewer values,
+  and the scores take 2.4 s instead of 3.5 s. Same bins, so the same scores.
 
 ### Fix
 
