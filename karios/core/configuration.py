@@ -120,6 +120,20 @@ class KLTConfiguration:
     level. Raise it only when the pair is measurably misregistered; for an
     already-aligned pair a deeper pyramid only costs edge coverage. Prefer
     `--enable-coarse-to-fine`, which gets the capture range without the erosion."""
+    tile_workers: int = 1
+    """Tiles matched at the same time, each in its own thread. Memory grows with
+    it: about one tile's worth of working memory per worker. Results and their
+    order do not depend on it."""
+
+    def __post_init__(self):
+        if isinstance(self.tile_workers, bool) or not isinstance(self.tile_workers, int):
+            raise ConfigurationError(
+                f"klt_matching.tile_workers must be an integer, got {self.tile_workers!r}"
+            )
+        if self.tile_workers < 1:
+            raise ConfigurationError(
+                f"klt_matching.tile_workers must be at least 1, got {self.tile_workers}"
+            )
 
 
 @dataclass

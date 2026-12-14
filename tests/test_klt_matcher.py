@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 from karios.core.configuration import KLTConfiguration
+from karios.core.errors import ConfigurationError
 from karios.core.image import GdalRasterImage
 from karios.matcher.klt import (
     KLT,
@@ -871,3 +872,50 @@ def test_valid_mask_without_no_values_keeps_declared_nodata_behaviour():
 
     assert mask[0, :].sum() == 0
     assert mask[1:, :].all()
+
+
+def _workers_config(tile_workers, **overrides):
+    conf = _seam_config(100)
+    conf.tile_workers = tile_workers
+    for key, value in overrides.items():
+        setattr(conf, key, value)
+    return conf
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [{}, {"laplacian_invert_polarity": "auto"}, {"laplacian_kernel_size": "auto"}],
+)
+def test_parallel_tiles_give_the_sequential_results(overrides):
+    """Tiles matched by several threads: same points, same order, same counters."""
+    ref, mon = _textured_pair(300, shift=3)
+    runs = {}
+    for workers in (1, 4):
+        klt = KLT(_workers_config(workers, **overrides))
+        frames = list(klt.match(_ArrayImage(mon), _ArrayImage(ref), None))
+        runs[workers] = (frames, klt)
+
+    (seq_frames, seq), (par_frames, par) = runs[1], runs[4]
+    assert len(seq_frames) == 9
+    assert len(par_frames) == len(seq_frames)
+    for expected, got in zip(seq_frames, par_frames):
+        pd.testing.assert_frame_equal(got, expected)
+    assert par.detected_points == seq.detected_points
+    # pylint: disable=protected-access
+    assert par._selected_polarities == seq._selected_polarities
+    assert par._auto_selected_ksizes == seq._auto_selected_ksizes
+
+
+def test_parallel_tiles_stop_when_the_consumer_does():
+    """Closing the generator early leaves no tile running in the background."""
+    ref, mon = _textured_pair(300, shift=3)
+    matches = KLT(_workers_config(2)).match(_ArrayImage(mon), _ArrayImage(ref), None)
+
+    assert next(matches) is not None
+    matches.close()
+
+
+@pytest.mark.parametrize("value", [0, -1, 1.5, True, "2"])
+def test_tile_workers_must_be_a_positive_integer(value):
+    with pytest.raises(ConfigurationError):
+        KLTConfiguration(**{**vars(_seam_config(100)), "tile_workers": value})

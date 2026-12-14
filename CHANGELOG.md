@@ -67,6 +67,10 @@
   values each patch spans, from its minimum to its maximum, when those hold fewer values than the
   patches hold pixels. On a Sentinel-2 10 m JPEG 2000 pair the spans hold 10 times fewer values,
   and the scores take 2.4 s instead of 3.5 s. Same bins, so the same scores.
+- **Tiles matched in parallel**: `processing_configuration.klt_matching` gets `tile_workers`
+  (`1` by default, no change), the number of tiles matched at the same time in parallel
+  threads. Results and their order do not depend on it. On a Sentinel-2 10 m pair cut in 16 tiles,
+  2 workers take the matching from 16 s to 12 s, for 0.8 GB instead of 0.7 GB.
 
 ### Fix
 

@@ -453,6 +453,7 @@ When using the CLI, runtime configuration is automatically created from command-
 
 - `xStart`: X margin to skip during matching
 - `tile_size`: Tile size for memory-efficient processing
+- `tile_workers`: Number of tiles matched at the same time, in parallel threads (default `1`). Faster on a multi-core machine, at the cost of about one tile's working memory per worker; the results do not depend on it. See [maxCorners & tile_size](#maxcorners--tile_size).
 - `laplacian_kernel_size`: Aperture size for Laplacian filtering
 - `laplacian_invert_polarity`: Controls monitored-image polarity before Laplacian. `false` (default) keeps pixels as-is, `true` always inverts them (`255 - pixel`), and `"auto"` runs both per tile and keeps the higher-inlier-ratio result. Useful when the two images have opposite feature polarity (e.g. cross-sensor or signed elevation data).
 
