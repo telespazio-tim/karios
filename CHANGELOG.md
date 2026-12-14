@@ -31,6 +31,14 @@
   They replace the 3.0.0 keys `shift_axes_min_limit`, `theta_min_limit`, `theta_max_limit`,
   `ce_auto_limit` and `ce_axes_limit`, which are still accepted with a deprecation warning.
 
+### Performance
+
+- **Laplacian rescale without float64 temporaries**: with the default `laplacian_power` of 1,
+  the rescaled Laplacian only depends on the sign of the response, so its percentile and its
+  full-tile float64 copies are no longer computed. Same output; on the end-to-end test pair
+  (two Sentinel-2 10 m tiles) the run takes 34 s instead of 40 s and peaks at 1.44 GB instead of
+  1.95 GB.
+
 ### Fix
 
 - **CE plot color scale explained** ([#8](https://github.com/telespazio-tim/karios/issues/8)):
