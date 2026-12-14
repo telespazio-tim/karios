@@ -83,6 +83,9 @@
   the per-thread allocator. The pairs are now tried one after the other, with the same results:
   on Sentinel-2 10 m tiles cut in 2745 px, 0.75 GB instead of 5 GB, in the same time; with the
   default configuration, 4.7 GB where it was killed above 6 GB.
+- **Tiles read from the loaded image**: once an image is in memory, the matcher copies its tiles
+  from it rather than decoding the file again, with the same pixels. On the 8-bit JPEG test pair
+  this saves only 0.65 s a run; on slower-to-decode files such as JPEG 2000 it saves more.
 
 ### Fix
 

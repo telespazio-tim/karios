@@ -492,3 +492,55 @@ def test_is_compatible_with_no_epsg_code_is_not_a_match():
     """Two references without any code must not compare equal (None == None)."""
     image1, image2 = _images_with_crs(_crs(False, None), _crs(False, None))
     assert image1.is_compatible_with(image2) is False
+
+
+def _two_band_geotiff(path):
+    """A 50 x 70 uint16 GeoTIFF whose band 2 differs from band 1."""
+    from osgeo import gdal
+
+    rng = np.random.default_rng(0)
+    bands = [rng.integers(0, 4000, (50, 70)).astype(np.uint16) for _ in range(2)]
+    dataset = gdal.GetDriverByName("GTiff").Create(str(path), 70, 50, 2, gdal.GDT_UInt16)
+    dataset.SetGeoTransform((300000, 10, 0, 5000000, 0, -10))
+    for number, band in enumerate(bands, 1):
+        dataset.GetRasterBand(number).WriteArray(band)
+    dataset = None
+    return bands
+
+
+@pytest.mark.parametrize(
+    "window", [(0, 0, 70, 50), (5, 7, 20, 30), (69, 49, 1, 1), (40, 0, 30, 50)]
+)
+def test_read_from_the_loaded_array_gives_the_file_pixels(tmp_path, window):
+    """Once `array` is loaded, band 1 windows come from it, equal to GDAL's and independent of it."""
+    bands = _two_band_geotiff(tmp_path / "img.tif")
+    from_file = GdalRasterImage(str(tmp_path / "img.tif")).read(1, *window)
+    image = GdalRasterImage(str(tmp_path / "img.tif"))
+    _ = image.array
+
+    with patch("karios.core.image.open_gdal_dataset", side_effect=AssertionError("file read")):
+        box = image.read(1, *window)
+
+    x, y, width, height = window
+    assert box.dtype == from_file.dtype
+    assert np.array_equal(box, from_file)
+    assert np.array_equal(box, bands[0][y : y + height, x : x + width])
+    box[...] = 0  # a copy: the loaded array is left alone
+    assert np.array_equal(image.array, bands[0])
+
+
+def test_read_of_another_band_or_outside_the_raster_still_asks_gdal(tmp_path):
+    bands = _two_band_geotiff(tmp_path / "img.tif")
+    image = GdalRasterImage(str(tmp_path / "img.tif"))
+    _ = image.array
+
+    assert np.array_equal(image.read(2, 5, 7, 20, 30), bands[1][7:37, 5:25])
+    # 10 columns past the right edge: GDAL raises or returns None, depending on whether
+    # exceptions are on; the loaded array changes neither
+    def outcome(img):
+        try:
+            return repr(img.read(1, 60, 0, 20, 10))
+        except RuntimeError as error:
+            return f"RuntimeError: {error}"
+
+    assert outcome(image) == outcome(GdalRasterImage(str(tmp_path / "img.tif")))
