@@ -34,6 +34,9 @@ from karios.core.image import GdalRasterImage
 
 logger = logging.getLogger(__name__)
 
+# Rows of the key point raster written at once: 2 x 256 x 10980 float32 is 22 MB
+_KP_RASTER_BLOCK_ROWS = 256
+
 
 def _row_slices(sorted_y: np.ndarray):
     """Yield (row, start, end) for each unique row in a sorted integer y-index array."""
@@ -138,39 +141,35 @@ class ProductGenerator:
         output_file_path = os.path.join(self._config.output_directory, "kp_delta.tif")
         dataset = self._open_output_dataset(output_file_path, 2, gdal.GDT_Float32)
 
-        # Fill both bands with NaN at the GDAL level — no Python-side full-image array needed
-        nan32 = float(np.float32(np.nan))
+        nan32 = np.float32(np.nan)
         for band_idx in (1, 2):
-            b = dataset.GetRasterBand(band_idx)
-            b.SetNoDataValue(nan32)
-            b.Fill(nan32)
-            b = None
+            dataset.GetRasterBand(band_idx).SetNoDataValue(float(nan32))
 
-        dx_band = dataset.GetRasterBand(1)
-        dy_band = dataset.GetRasterBand(2)
-
-        # Sort KPs by row so writes are sequential
+        # Sort KPs by row: each block of rows is then a contiguous slice
         order = np.argsort(y_index, kind="stable")
         ys = y_index[order]
         xs = x_index[order]
         dxs = dx_vals[order]
         dys = dy_vals[order]
 
-        # One reusable row buffer — O(x_size) memory regardless of image height
-        row_buf = np.full((1, self._reference_image.x_size), nan32, dtype=np.float32)
-        for row, start, end in _row_slices(ys):
-            cols = xs[start:end]
+        # Every block of rows is written once, both bands together: writing row
+        # by row and band by band rewrote each compressed pixel-interleaved
+        # strip twice per key point row (7.5 s instead of 2.7 s on a 10980 px
+        # tile, in a file twice as large for the same pixels)
+        width, height = self._reference_image.x_size, self._reference_image.y_size
+        block = np.empty((2, _KP_RASTER_BLOCK_ROWS, width), dtype=np.float32)
+        bounds = np.searchsorted(
+            ys, np.arange(0, height + _KP_RASTER_BLOCK_ROWS, _KP_RASTER_BLOCK_ROWS)
+        )
+        for i, top in enumerate(range(0, height, _KP_RASTER_BLOCK_ROWS)):
+            rows = min(_KP_RASTER_BLOCK_ROWS, height - top)
+            block[:, :rows] = nan32
+            start, end = bounds[i], bounds[i + 1]
+            # several key points on one pixel: the last one wins, as before
+            block[0, ys[start:end] - top, xs[start:end]] = dxs[start:end]
+            block[1, ys[start:end] - top, xs[start:end]] = dys[start:end]
+            dataset.WriteArray(block[:, :rows], 0, top)
 
-            row_buf[0, cols] = dxs[start:end]
-            dx_band.WriteArray(row_buf, 0, row)
-            row_buf[0, cols] = nan32
-
-            row_buf[0, cols] = dys[start:end]
-            dy_band.WriteArray(row_buf, 0, row)
-            row_buf[0, cols] = nan32
-
-        dx_band = None
-        dy_band = None
         dataset.FlushCache()
         dataset = None
 
