@@ -77,6 +77,12 @@
   KARIOS does not use. On a pair of Sentinel-2 10 m bands it takes about 4 s and 2.7 GB, where it
   needed about 10 GB and was killed on a machine with 8 GB free. Same shifts as skimage on all
   the cases tested.
+- **Automatic Laplacian kernel size without the memory blow-up**: `laplacian_kernel_size: "auto"`
+  tried its 25 kernel pairs in as many threads as the machine allowed, for no speed gain since
+  OpenCV already uses every core, and with up to 6 times the memory, mostly freed memory kept by
+  the per-thread allocator. The pairs are now tried one after the other, with the same results:
+  on Sentinel-2 10 m tiles cut in 2745 px, 0.75 GB instead of 5 GB, in the same time; with the
+  default configuration, 4.7 GB where it was killed above 6 GB.
 
 ### Fix
 
