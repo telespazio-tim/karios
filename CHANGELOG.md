@@ -33,15 +33,15 @@
 
 ### Performance
 
-- **Faster 16-bit tiles**: the min/max stretch of 16-bit images goes through a lookup table
-  instead of three full-tile float64 temporaries (1 GB on a 10980 px tile), and the binary
-  Laplacian rescale uses OpenCV's multithreaded compare. Same bytes; on a Sentinel-2 L1C/L2A
-  10 m pair the two steps take 0.9 s instead of 7.1 s.
 - **Laplacian rescale without float64 temporaries**: with the default `laplacian_power` of 1,
   the rescaled Laplacian only depends on the sign of the response, so its percentile and its
   full-tile float64 copies are no longer computed. Same output; on the end-to-end test pair
   (two Sentinel-2 10 m tiles) the run takes 34 s instead of 40 s and peaks at 1.44 GB instead of
   1.95 GB.
+- **Faster 16-bit tiles**: the min/max stretch of 16-bit images goes through a lookup table
+  instead of three full-tile float64 temporaries (1 GB on a 10980 px tile), and the binary
+  Laplacian rescale uses OpenCV's multithreaded compare. Same bytes; on a Sentinel-2 L1C/L2A
+  10 m pair the two steps take 0.9 s instead of 7.1 s.
 - **Faster mosaic, overlay and key point raster**: same pixels, sooner. On a Sentinel-2 10 m
   pair, `--mosaic-tile-size` adds 5.6 s to a run instead of 13 s, `--generate-overlay` 6.8 s
   instead of 9.7 s, and `--generate-intermediate-product` with `--generate-key-points-mask`

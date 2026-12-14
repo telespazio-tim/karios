@@ -264,6 +264,7 @@ def test_laplacian_binary_fast_path_on_every_layout_and_special_value(dtype, lay
     assert out.dtype == np.uint8 and out.shape == response.shape
     assert np.array_equal(out, expected)
 
+
 @pytest.mark.parametrize("dtype", [np.uint8, np.uint16])
 @pytest.mark.parametrize("size", [1, 2, 7, 1001])
 @pytest.mark.parametrize("q", [0, 0.5, 2, 50, 98, 99.5, 100, [2, 98], [0.5, 99.5]])
