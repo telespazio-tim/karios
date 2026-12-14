@@ -50,6 +50,7 @@ from karios.core.image_downsampling import (
     reduce_reference,
     reference_reduction,
 )
+from karios.core.radiometry import fast_percentile
 from karios.core.utils import get_filename
 from karios.matcher.klt import KLT
 from karios.matcher.large_offset import LargeOffsetMatcher
@@ -664,7 +665,11 @@ class KariosAPI:
         so the same test would flag every such product regardless of its quality.
         Floats are judged against their own scale instead.
         """
-        low, high = np.nanpercentile(array, [2, 98])
+        if np.issubdtype(array.dtype, np.floating):
+            low, high = np.nanpercentile(array, [2, 98])
+        else:
+            # integers hold no NaN: np.percentile, from a histogram when 8 or 16-bit
+            low, high = fast_percentile(array, [2, 98])
         span = high - low
         if np.issubdtype(array.dtype, np.floating):
             return span <= 0.01 * abs(high) if high else True
