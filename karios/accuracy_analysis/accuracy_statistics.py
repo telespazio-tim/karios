@@ -30,6 +30,16 @@ from karios.core.configuration import AccuracyAnalysisConfiguration
 logger = logging.getLogger(__name__)
 
 
+def ce_label(level: float) -> str:
+    """Display name of a circular error level: CE90, CE99.7"""
+    return f"CE{level:g}"
+
+
+def ce_key(level: float) -> str:
+    """summary.json key of a circular error level: ce90, ce99.7"""
+    return f"ce{level:g}"
+
+
 class GeometricStat:
     """Class to compute statistic.
     TODO: describe computed stats
@@ -45,6 +55,7 @@ class GeometricStat:
         self.valid = False
         self.confidence = config.confidence_threshold
         self.zncc_threshold = config.zncc_threshold
+        self.ce_levels = list(config.ce_levels)  # circular error levels to report, in percent
         self.total_pixel = ""  # Valid Pixel included no background
         self.sample_pixel = ""  # Sample of pixel used for statistics
         self.min_x = ""
@@ -264,6 +275,20 @@ class GeometricStat:
         perc_frac = p - perc
         ce = v_s[index_n1] + (v_s[index_n2] - v_s[index_n1]) * perc_frac
         return ce
+
+    def compute_ce(self, factor, levels=None) -> dict[float, float]:
+        """Circular error at each level: the radius holding this percentage of the key points.
+
+        Args:
+            factor: scale applied to the displacements (pixel size, or 1 for pixels)
+            levels: levels in percent, the configured ce_levels by default
+
+        Returns:
+            dict[float, float]: circular error by level, NaN without any key point
+        """
+        if levels is None:
+            levels = self.ce_levels
+        return {level: self.compute_percentile(level / 100.0, factor) for level in levels}
 
     def update_statistic_file(self, ref: str, mon: str, out_file_path: str = None):
         """write stats in file

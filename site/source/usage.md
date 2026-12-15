@@ -103,6 +103,7 @@ karios process monitored.tif reference.tif mask.tif dem.tif \
 | `--enable-large-shift-detection` | FLAG | Enable detection and correction of large pixel shifts. |
 | `--enable-coarse-to-fine` | FLAG | Match by descending the image pyramid explicitly, keeping key points near data edges. Cannot be combined with `--enable-large-shift-detection` nor with `laplacian_kernel_size: "auto"`. See [Coarse-to-fine matching](#coarse-to-fine-matching). |
 | `--no-reference-reduction` | FLAG | Reject a reference finer than the monitored image by an integer factor on the same grid instead of block-reducing it onto the monitored grid, as sen2like does. The reduction is on by default, see `image_downsampling.reduce_reference` in the configuration. |
+| `--ce-levels` | TEXT | Circular error levels to compute and report, in percent, comma separated (e.g. `90,95,99.7`). Overrides `accuracy_analysis.ce_levels` of the configuration file. See {ref}`ce-levels`. |
 | `--laplacian-power` | FLOAT 0–1 | Shape of the Laplacian rescale feeding the KLT tracker: `0` keeps it linear, `1` saturates it to a near-binary response [default: 1.0]. See [Laplacian tuning](#laplacian-tuning). |
 
 #### Logging Options
@@ -161,6 +162,7 @@ Refer to section [KLT param leverage](#klt-parameters-leverage) for details.
 - `processing_configuration.accuracy_analysis`
   - `confidence_threshold`: Minimum confidence score for statistical analysis. If `None`, not applied.
   - `zncc_threshold`: Minimum ZNCC of a key point's patches for its displacement to be used in the statistics (RMSE, CE90, CE95, circular error plot), on top of `confidence_threshold`, from -1 to 1. `null` (default) for no ZNCC selection. It gives the precision of the displacements the images confirm: see the [example](cookbook/config.md#accuracy-analysis). ZNCC is not computed when a large shift was applied: the statistics then use `confidence_threshold` only, with a warning. Not to be confused with `plot_configuration.coverage.zncc_threshold`, which only draws a contour on the ZNCC map.
+  - `ce_levels`: Circular error levels to compute and report, in percent, each strictly between 0 and 100 (`[90, 95]` by default). Each level gets a `ce<p>` key in `summary.json` (`ce99.7` for 99.7), a line in the console summary, a row in the HTML report, and a circle, a radial error marker and a text line in the circular error plot. Overridden by `--ce-levels`. See {ref}`ce-levels`.
 
 - `processing_configuration.image_downsampling`
   - `ratio`: Integer factor both images (and the mask) are block-reduced by before matching, `1` (default) to keep them at full resolution.
@@ -237,7 +239,7 @@ KARIOS generates several types of outputs:
 
 ### summary.json
 
-Written next to `correl_res.txt`, with the statistics of the console summary (mean and standard deviation in pixels, CE90 and CE95 in the image CRS unit when it has a pixel size, in pixels otherwise) and the matching confidence:
+Written next to `correl_res.txt`, with the statistics of the console summary (mean and standard deviation in pixels, CE90, CE95 and the other configured `ce_levels` in the image CRS unit when it has a pixel size, in pixels otherwise) and the matching confidence:
 
 ```json
 {
@@ -273,6 +275,7 @@ Written next to `correl_res.txt`, with the statistics of the console summary (me
 
 - `zncc_threshold` is the ZNCC selection the statistics used, `null` when none applied (not configured, or no ZNCC computed after a large shift).
 - `statistics.num_points` is the number of key points the statistics are computed on: the confident points, minus those below `zncc_threshold` when set.
+- `statistics.ce90` and `statistics.ce95` are always there. Each other level of `accuracy_analysis.ce_levels` adds its key after them, `ce99.7` for 99.7. Circular errors are `null` when no key point is left for the statistics.
 - The confidence, the tracking ratio and the coherent fraction are fractions from 0 to 1, not percentages. Undefined values, the statistics without any key point above the confidence threshold or an indicator that is not available, are `null`.
 
 ### CSV Output

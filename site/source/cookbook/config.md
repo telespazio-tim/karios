@@ -187,6 +187,68 @@ here while keeping a third of the key points.
 
 ![zncc_threshold examples](setting_zncc_threshold.png)
 
+(ce-levels)=
+
+### Circular error levels
+
+ce_levels : circular error levels, in percent, computed and reported. CE<sub>p</sub> is the
+radius of the circle, centered on a null displacement, that holds p % of the displacements of
+the key points the statistics use (after `confidence_threshold` and `zncc_threshold`). It is in
+meters, or in pixels when the image resolution is unknown. The default `[90, 95]` gives CE90 and
+CE95. Each level is a number strictly between 0 and 100; the levels are sorted and duplicates
+removed when the configuration is loaded.
+
+Each level gets:
+
+- a `ce<p>` key in the `statistics` of `summary.json` (`ce99.7` for 99.7); `ce90` and `ce95` are
+  always there, whatever the levels, for the tools that read them;
+- a line in the console summary and a row in the HTML report;
+- in the circular error plot, a circle on the scatter plot, a marker of the same color on the
+  radial error curve, and a line in the statistics text.
+
+This value does not impact the tracking, nor which key points the statistics use.
+
+Set the levels in the configuration file:
+
+```json
+"accuracy_analysis": {
+  "confidence_threshold": 0.4,
+  "zncc_threshold": null,
+  "ce_levels": [90, 95, 99.7]
+}
+```
+
+or for one run, on the command line, which overrides the configuration file. The copy of the
+configuration written in the output directory holds the levels that ran:
+
+```bash
+karios process monitored.tif reference.tif --ce-levels 90,95,99.7
+```
+
+`summary.json` then has:
+
+```json
+"statistics": {
+  "num_points": 10084,
+  "mean_x": -0.4228,
+  "mean_y": -0.5485,
+  "std_x": 0.2221,
+  "std_y": 0.2484,
+  "ce90": 27.6673,
+  "ce95": 30.1174,
+  "ce99.7": 50.0485
+}
+```
+
+**Example.** With the default configuration and `ce_levels` set to `[90, 95, 99.7]`, the 10,084
+key points give a CE90 of 27.7 m, a CE95 of 30.1 m and a CE99.7 of 50.0 m. The radial error curve
+rises steeply over its last percent: CE99.7 depends on the 30 farthest key points, whereas CE90
+and CE95 hardly move with a few outliers. With `zncc_threshold` set to 0.6, which leaves out most
+outliers (see above), CE99.7 drops to 37.9 m while CE90 only goes from 27.7 m to 27.1 m. A high
+level such as 99.7 is a check on the outliers more than on the bulk of the misregistration.
+
+![Circular error plot with ce_levels 90, 95 and 99.7](setting_ce_levels.png)
+
 (plot-value-ranges)=
 
 ## Plot value ranges
@@ -246,7 +308,7 @@ Here a few outliers, up to about 250 m away, set the default axes: the bulk of t
 the 27.7 m CE90 circle fill only a small part of the plot. Limiting the axes to ±100 m
 leaves the farthest outliers out of the view and shows the distribution of the key points around
 the mean displacement (-12.7 m easting, -16.5 m northing) and its position against the CE90
-circle. Statistics, CE90 and CE95 values
+circle. Statistics and the circular errors of `ce_levels` ({ref}`ce-levels`)
 are computed on all key points whatever the range.
 
 ![Circular error plot with default and configured axes limits](ce_value_ranges.png)

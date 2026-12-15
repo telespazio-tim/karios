@@ -22,6 +22,14 @@
   to it, on top of `confidence_threshold`. On a Landsat-8 / Sentinel-2 pair, 0.6 keeps 84 % of
   the key points and removes nearly all outliers. `summary.json` gets `zncc_threshold` and
   `statistics.num_points`, the number of key points the statistics use.
+- **Configurable circular error levels**: `processing_configuration.accuracy_analysis` gets
+  `ce_levels`, the circular error levels in percent to compute and report (`[90, 95]` by
+  default, no change), and `karios process` gets `--ce-levels 90,95,99.7` to override it for one
+  run. Each level is in the console summary, the HTML report, the circular error plot (a circle,
+  a radial error marker of the same color, a text line) and `summary.json`, as `ce99.7` for
+  99.7; `ce90` and `ce95` stay in `summary.json` whatever the levels. The API's
+  `AccuracyAnalysis` gets `ce`, the circular error by level. A level not strictly between 0 and
+  100 is rejected when the configuration is loaded.
 - **Configurable plot value ranges**: `plot_configuration.overview` gets `shift_vmin` /
   `shift_vmax` for the radial error colorbar and `theta_vmin` / `theta_vmax` for the angle
   error colorbar (still -180 / 180 by default), and `plot_configuration.ce` gets

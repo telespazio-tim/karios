@@ -35,9 +35,11 @@ import numpy as np
 import rich_click as click
 from osgeo import gdal
 
+from karios.accuracy_analysis.accuracy_statistics import ce_label
 from karios.accuracy_analysis.quality_control import percent
 from karios.api import KariosAPI, RuntimeConfiguration
-from karios.core.configuration import ProcessingConfiguration
+from karios.core.configuration import ProcessingConfiguration, check_ce_levels
+from karios.core.errors import ConfigurationError
 from karios.core.image import GdalRasterImage
 from karios.log import configure_logging
 from karios.matcher.global_align import (
@@ -92,6 +94,23 @@ click.rich_click.OPTION_GROUPS = {
         },
     ]
 }
+
+
+def ce_levels_callback(
+    ctx: click.Context, param: click.Parameter, value: Optional[str]
+) -> list[float] | None:
+    """Parse --ce-levels "90,95,99.7" into checked levels, None when not given."""
+    if value is None:
+        return None
+    try:
+        return check_ce_levels([float(level) for level in value.split(",") if level.strip()])
+    except (ValueError, ConfigurationError) as error:
+        raise click.BadParameter(
+            f"{value!r}: expected comma separated percentages between 0 and 100, "
+            f"both excluded, such as 90,95,99.7 ({error})",
+            ctx=ctx,
+            param=param,
+        ) from error
 
 
 def mask_callback(ctx: click.Context, param: click.Parameter, value: Path) -> Path | None:
@@ -278,6 +297,16 @@ def cli() -> None:
     ),
     show_default=True,
 )
+@click.option(
+    "--ce-levels",
+    type=str,
+    default=None,
+    callback=ce_levels_callback,
+    help=(
+        "Circular error levels to compute and report, in percent, comma separated "
+        "(e.g. 90,95,99.7). Overrides accuracy_analysis.ce_levels of the configuration file"
+    ),
+)
 @click.option("--debug", "-d", is_flag=True, help="Enable Debug mode")
 @click.option("--no-log-file", is_flag=True, help="Do not log in file")
 @click.option(
@@ -309,6 +338,7 @@ def process(
     enable_coarse_to_fine: bool,
     no_reference_reduction: bool,
     laplacian_power: float,
+    ce_levels: Optional[list[float]],
     no_log_file: bool,
     debug: bool,
     log_file_path: str,
@@ -360,6 +390,9 @@ def process(
         if no_reference_reduction:
             logger.info("Reference block reduction disabled by --no-reference-reduction")
             processing_configuration.image_downsampling_configuration.reduce_reference = False
+        if ce_levels is not None:
+            logger.info("Circular error levels set by --ce-levels: %s", ce_levels)
+            processing_configuration.accuracy_analysis_configuration.ce_levels = ce_levels
 
         # Create output directory
         output_dir = out / f"{monitored_image.stem}_{reference_image.stem}"
@@ -414,9 +447,12 @@ def process(
         if klt_conf.laplacian_invert_polarity == "auto":
             polarity_resolved = api.klt_resolved_invert_polarity
 
-        if ksize_resolved is not None or polarity_resolved is not None:
+        if ksize_resolved is not None or polarity_resolved is not None or ce_levels is not None:
             with open(conf, encoding="utf-8") as f:
                 conf_data = json.load(f)
+            if ce_levels is not None:
+                # what ran, not what the file said
+                conf_data["processing_configuration"]["accuracy_analysis"]["ce_levels"] = ce_levels
             klt_section = conf_data["processing_configuration"]["klt_matching"]
             if ksize_resolved is not None:
                 klt_section["laplacian_kernel_size"] = ksize_resolved
@@ -692,8 +728,9 @@ def _print_summary(match_result, accuracy, reports) -> None:
     click.echo(f"  Mean Y: {accuracy.mean_y:.3f} pixels")
     click.echo(f"  Standard Deviation X: {accuracy.std_x:.3f} pixels")
     click.echo(f"  Standard Deviation Y: {accuracy.std_y:.3f} pixels")
-    click.echo(f"  CE90: {accuracy.ce90:.3f}")
-    click.echo(f"  CE95: {accuracy.ce95:.3f}")
+    ce = accuracy.ce or {90.0: accuracy.ce90, 95.0: accuracy.ce95}
+    for level, value in ce.items():
+        click.echo(f"  {ce_label(level)}: {value:.3f}")
 
     quality = accuracy.quality
     if quality is not None:

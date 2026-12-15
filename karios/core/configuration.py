@@ -26,8 +26,9 @@ from __future__ import annotations
 
 import json
 import logging
+import numbers
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Literal, Optional, Union
 
@@ -219,6 +220,38 @@ class CoveragePlotConfiguration:
     zncc_threshold: float = 0.8
 
 
+# Circular error levels reported by default, in percent
+DEFAULT_CE_LEVELS = (90.0, 95.0)
+
+
+def check_ce_levels(levels: Any) -> list[float]:
+    """Check circular error levels and return them as floats, sorted, without duplicates.
+
+    Args:
+        levels: sequence of levels in percent, each strictly between 0 and 100
+
+    Raises:
+        ConfigurationError: not a non-empty list of numbers strictly between 0 and 100
+    """
+    if isinstance(levels, (str, bytes)) or not hasattr(levels, "__iter__"):
+        raise ConfigurationError(
+            f"accuracy_analysis.ce_levels ({levels!r}) must be a list of percentages"
+        )
+    checked = set()
+    for level in levels:
+        # bool is an int: true is no percentage
+        if isinstance(level, bool) or not isinstance(level, numbers.Real):
+            raise ConfigurationError(f"accuracy_analysis.ce_levels: {level!r} is not a number")
+        if not 0.0 < level < 100.0:  # also rejects NaN
+            raise ConfigurationError(
+                f"accuracy_analysis.ce_levels: {level} must be between 0 and 100, both excluded"
+            )
+        checked.add(float(level))
+    if not checked:
+        raise ConfigurationError("accuracy_analysis.ce_levels must hold at least one level")
+    return sorted(checked)
+
+
 @dataclass
 class AccuracyAnalysisConfiguration:
     """Accuracy analysis module configuration class"""
@@ -228,12 +261,16 @@ class AccuracyAnalysisConfiguration:
     """Minimum ZNCC of a key point's patches for its displacement to enter the
     statistics, on top of confidence_threshold. None: no ZNCC selection."""
 
+    ce_levels: list[float] = field(default_factory=lambda: list(DEFAULT_CE_LEVELS))
+    """Circular error levels, in percent, computed and reported (CE90, CE95, CE99.7...)."""
+
     def __post_init__(self):
         if self.zncc_threshold is not None and not -1.0 <= self.zncc_threshold <= 1.0:
             raise ConfigurationError(
                 f"accuracy_analysis.zncc_threshold ({self.zncc_threshold}) must be "
                 "between -1 and 1"
             )
+        self.ce_levels = check_ce_levels(self.ce_levels)
 
 
 @dataclass

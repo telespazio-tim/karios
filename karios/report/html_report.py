@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 from urllib.parse import quote
 
+from karios.accuracy_analysis.accuracy_statistics import ce_label
 from karios.accuracy_analysis.quality_control import percent
 from karios.report.chip_service import chip_dir_names
 
@@ -407,8 +408,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <tr><th>Mean Y</th><td>{mean_y} pixels</td></tr>
                     <tr><th>Std Dev X</th><td>{std_x} pixels</td></tr>
                     <tr><th>Std Dev Y</th><td>{std_y} pixels</td></tr>
-                    <tr><th>CE90</th><td>{ce90}</td></tr>
-                    <tr><th>CE95</th><td>{ce95}</td></tr>
+                    {ce_rows_html}
                 </table>
             </div>
             {quality_card_html}
@@ -668,6 +668,16 @@ class HtmlReportGenerator:
         if isinstance(value, dict):
             return ", ".join(f"{k}={v}" for k, v in value.items())
         return str(value)
+
+    def _build_ce_rows_html(self) -> str:
+        """One <tr> per configured circular error level (CE90, CE95, CE99.7...)."""
+        accuracy = self.accuracy_analysis
+        # ce is empty when the analysis was built without it (older callers)
+        ce = accuracy.ce or {90.0: accuracy.ce90, 95.0: accuracy.ce95}
+        return "\n                    ".join(
+            f"<tr><th>{_text(ce_label(level))}</th><td>{value:.3f}</td></tr>"
+            for level, value in ce.items()
+        )
 
     def _build_quality_card_html(self) -> str:
         """Card with the matching confidence verdict, its indicators and why it is not full."""
@@ -990,8 +1000,7 @@ class HtmlReportGenerator:
             mean_y=f"{self.accuracy_analysis.mean_y:.3f}",
             std_x=f"{self.accuracy_analysis.std_x:.3f}",
             std_y=f"{self.accuracy_analysis.std_y:.3f}",
-            ce90=f"{self.accuracy_analysis.ce90:.3f}",
-            ce95=f"{self.accuracy_analysis.ce95:.3f}",
+            ce_rows_html=self._build_ce_rows_html(),
             quality_card_html=self._build_quality_card_html(),
             overview_plot=Path(self.report_paths.overview_plot).name,
             dx_plot=Path(self.report_paths.dx_plot).name,

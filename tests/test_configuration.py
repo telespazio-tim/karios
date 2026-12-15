@@ -151,6 +151,46 @@ def test_accuracy_analysis_rejects_zncc_threshold_out_of_range(zncc_threshold):
         AccuracyAnalysisConfiguration(confidence_threshold=0.4, zncc_threshold=zncc_threshold)
 
 
+def test_accuracy_analysis_default_ce_levels_are_90_and_95():
+    """Without ce_levels, the circular error stays reported at 90 and 95 %."""
+    assert AccuracyAnalysisConfiguration(confidence_threshold=0.4).ce_levels == [90.0, 95.0]
+
+
+def test_accuracy_analysis_ce_levels_are_sorted_floats_without_duplicates():
+    config = AccuracyAnalysisConfiguration(confidence_threshold=0.4, ce_levels=[99.7, 90, 90, 50])
+    assert config.ce_levels == [50.0, 90.0, 99.7]
+    assert all(isinstance(level, float) for level in config.ce_levels)
+
+
+@pytest.mark.parametrize(
+    "ce_levels",
+    [[], [0], [100], [-5], [100.5], [float("nan")], ["a"], ["90"], [True], [None], "90", 90],
+)
+def test_accuracy_analysis_rejects_invalid_ce_levels(ce_levels):
+    """A level is a percentage strictly between 0 and 100: anything else is a configuration error."""
+    with pytest.raises(ConfigurationError, match="ce_levels"):
+        AccuracyAnalysisConfiguration(confidence_threshold=0.4, ce_levels=ce_levels)
+
+
+def test_processing_configuration_reads_ce_levels():
+    config_dict = _v3_config_dict()
+    config_dict["processing_configuration"]["accuracy_analysis"]["ce_levels"] = [90, 95, 99.7]
+    config = ProcessingConfiguration.from_dict(config_dict)
+    assert config.accuracy_analysis_configuration.ce_levels == [90.0, 95.0, 99.7]
+
+
+def test_processing_configuration_without_ce_levels_keeps_the_default():
+    """Configuration files written before ce_levels still load."""
+    config = ProcessingConfiguration.from_dict(_v3_config_dict())
+    assert config.accuracy_analysis_configuration.ce_levels == [90.0, 95.0]
+
+
+def test_default_configuration_file_reports_ce90_and_ce95():
+    default = Path(__file__).parent.parent / "karios/configuration/processing_configuration.json"
+    config = ProcessingConfiguration.from_file(default)
+    assert config.accuracy_analysis_configuration.ce_levels == [90.0, 95.0]
+
+
 def test_shift_configuration():
     """Test ShiftConfiguration dataclass."""
     config = ShiftConfiguration(bias_correction_min_threshold=5)
