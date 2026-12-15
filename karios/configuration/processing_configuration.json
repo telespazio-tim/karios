@@ -20,7 +20,8 @@
     },
     "accuracy_analysis": {
       "confidence_threshold": 0.4,
-      "zncc_threshold": null
+      "zncc_threshold": null,
+      "ce_levels": [90, 95]
     },
     "image_downsampling": {
       "ratio": 1,

@@ -28,7 +28,7 @@ from matplotlib.figure import Figure
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from scipy.interpolate import interpn
 
-from karios.accuracy_analysis.accuracy_statistics import GeometricStat
+from karios.accuracy_analysis.accuracy_statistics import GeometricStat, ce_label
 from karios.core.configuration import CEPlotConfiguration
 from karios.core.image import GdalRasterImage
 from karios.report.commons import AbstractPlot
@@ -37,6 +37,17 @@ logger = logging.getLogger(__name__)
 
 # Number of cells along each axis of the grid the CE scatter density is counted on.
 _DENSITY_BINS = 10
+
+# Markers of the circular error levels on the radial error plot, in level order.
+_CE_MARKERS = ("+", "o", "x", "^", "s", "d")
+
+
+def _ce_color(index: int) -> str:
+    """Color of the index-th circular error level, the same on the scatter and radial plots.
+
+    C0 is the radial error curve.
+    """
+    return f"C{index % 9 + 1}"
 
 
 def _rmse(mean, std, img_res=None):
@@ -101,6 +112,9 @@ class CircularErrorPlot(AbstractPlot):
             self._short_unit = "px"
             self._x_scatter_label = "Row displacement (pixel)"
             self._y_scatter_label = "Line displacement (pixel)"
+
+        # Circular error at each configured level (CE90, CE95...), in plot unit
+        self._ce: dict[float, float] = self._stats.compute_ce(self._img_res)
 
     ####################################################
     # Abstract implementation
@@ -257,8 +271,6 @@ class CircularErrorPlot(AbstractPlot):
             )
 
     def _ce_scatter(self, axes: Axes):
-        # Computation CE90 2D :
-        ce_90 = self._stats.compute_percentile(0.9, self._img_res)
         x = self._stats.v_x_th * self._img_res
         y = self._stats.v_y_th * self._img_res
 
@@ -294,12 +306,17 @@ class CircularErrorPlot(AbstractPlot):
         # PLOT scatter
         scatter = axes.scatter(x, y, c=z, cmap=self._conf.ce_scatter_colormap)
 
-        # Plot in the graphic Cicrular error circle :
-        u = range(0, 110, 1)
-        theta = (np.array(u) / 100.0) * 2 * np.pi
-        x_ce = ce_90 * np.cos(theta)
-        y_ce = ce_90 * np.sin(theta)
-        axes.plot(x_ce, y_ce, "-")
+        # A circle per circular error level
+        theta = np.linspace(0, 2 * np.pi, 101)
+        for index, (level, radius) in enumerate(self._ce.items()):
+            axes.plot(
+                radius * np.cos(theta),
+                radius * np.sin(theta),
+                "-",
+                color=_ce_color(index),
+                label=f"{ce_label(level)} : {radius:.2f} {self._short_unit}",
+            )
+        axes.legend(loc="upper right", fontsize="small")
 
         # configure axis
         axes.set_xlabel(self._x_scatter_label)
@@ -312,7 +329,10 @@ class CircularErrorPlot(AbstractPlot):
 
         axes.grid()
 
-        axes.set_title("Circular Error Plot @ 90 percentile", fontsize=11)
+        axes.set_title(
+            "Circular Error Plot @ " + ", ".join(ce_label(level) for level in self._ce),
+            fontsize=11,
+        )
 
         return scatter
 
@@ -378,12 +398,15 @@ class CircularErrorPlot(AbstractPlot):
 
         x = np.linspace(0, 100, v.shape[0])
 
-        ce_90 = self._stats.compute_percentile(0.9, self._img_res)
-        ce_95 = self._stats.compute_percentile(0.95, self._img_res)
-
         axes.plot(x, v, label="Radial Error")
-        axes.plot(90, ce_90, "+", label=f"ce 90 : {ce_90:.2f} {self._short_unit}")
-        axes.plot(95, ce_95, "o", label=f"ce 95 : {ce_95:.2f} {self._short_unit}")
+        for index, (level, value) in enumerate(self._ce.items()):
+            axes.plot(
+                level,
+                value,
+                _CE_MARKERS[index % len(_CE_MARKERS)],
+                color=_ce_color(index),
+                label=f"ce {level:g} : {value:.2f} {self._short_unit}",
+            )
 
         axes.grid()
         axes.set_xlabel("Sample percentage")
@@ -421,8 +444,10 @@ class CircularErrorPlot(AbstractPlot):
             f"\tRMSE : {y_rmse:.2f} {self._short_unit}",
             "",
             f"Global RMSE : {_rmse(x_rmse, y_rmse):.2f} {self._short_unit}",
-            f"CE @90 the percentile : {self._stats.compute_percentile(0.9, self._img_res):.2f} {self._short_unit}",
-            f"CE @95 the percentile : {self._stats.compute_percentile(0.95, self._img_res):.2f} {self._short_unit}",
+            *(
+                f"CE @{level:g} percentile : {value:.2f} {self._short_unit}"
+                for level, value in self._ce.items()
+            ),
         ]
 
         epsg = self._mon_img.get_epsg()

@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from karios.accuracy_analysis.accuracy_statistics import GeometricStat
+from karios.accuracy_analysis.accuracy_statistics import GeometricStat, ce_key
 from karios.accuracy_analysis.quality_control import (
     DOUBTFUL,
     UNRELIABLE,
@@ -118,6 +118,8 @@ class AccuracyAnalysis:
     """Confidence that the key points measure a real misregistration"""
     summary_file: Optional[str] = None
     """summary.json, the statistics and the confidence, machine readable"""
+    ce: dict[float, float] = field(default_factory=dict)
+    """Circular error at each configured level (accuracy_analysis.ce_levels), by level in percent"""
 
 
 @dataclass
@@ -367,6 +369,7 @@ class KariosAPI:
         img_res = img_res if img_res is not None else 1.0
         ce90 = stats.compute_percentile(0.9, img_res)
         ce95 = stats.compute_percentile(0.95, img_res)
+        ce = stats.compute_ce(img_res)
 
         # Combined (x, y) error figures, for the QGIS plugin (undefined without any confident point)
         if stats.valid:
@@ -406,6 +409,7 @@ class KariosAPI:
             valid_pixels=nb_valid_pixel,
             total_pixels=total_pixels,
             quality=quality,
+            ce=ce,
         )
         accuracy.summary_file = str(
             Path(self._runtime_configuration.output_directory) / "summary.json"
@@ -440,6 +444,8 @@ class KariosAPI:
                 "std_y": number(accuracy.std_y),
                 "ce90": number(accuracy.ce90),
                 "ce95": number(accuracy.ce95),
+                # the other configured levels: ce99.7...
+                **{ce_key(level): number(value) for level, value in accuracy.ce.items()},
             },
             "quality": accuracy.quality.to_dict(),
         }

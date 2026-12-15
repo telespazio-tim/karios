@@ -293,6 +293,7 @@ karios process monitored.tif reference.tif mask.tif \
 | `--enable-large-shift-detection` | FLAG | Enable detection and correction of large pixel shifts. Mutually exclusive with `--enable-coarse-to-fine` |
 | `--enable-coarse-to-fine` | FLAG | Match by descending the image pyramid explicitly, keeping key points near data edges. Mutually exclusive with `--enable-large-shift-detection`, and not compatible with `laplacian_kernel_size: "auto"`. See [KLT param leverage](#maxlevel--coarse-to-fine-matching) |
 | `--no-reference-reduction` | FLAG | Reject a reference finer than the monitored image by an integer factor on the same grid instead of block-reducing it onto the monitored grid. See [`image_downsampling.reduce_reference`](#processing_configurationimage_downsampling) |
+| `--ce-levels` | TEXT | Circular error levels to compute and report, in percent, comma separated (e.g. `90,95,99.7`). Overrides [`accuracy_analysis.ce_levels`](#processing_configurationaccuracy_analysis) of the configuration file |
 | `--laplacian-power` | FLOAT [0.0-1.0] | Shape of the Laplacian rescale feeding the KLT tracker. `0` keeps it as the plain percentile-normalized value; `1` (default) saturates it to a near-binary response, deliberately reproducing the historical behaviour's cross-sensor matching robustness; values in between interpolate via a signed power law. |
 
 #### Logging Options
@@ -401,7 +402,7 @@ for monitored, reference, mask, dem in image_pairs:
 - **RuntimeConfiguration**: Output settings, processing flags, optional descriptions
 - **KariosAPI**: Main processing interface
 - **MatchResult**: Key point matches and image metadata
-- **AccuracyAnalysis**: Statistical metrics: `mean_x`, `mean_y`, `std_x`, `std_y`, `ce90`, `ce95`, `rmse`, `min_error`, `max_error`, `std_dev` (standard deviation of the error), `num_points` (confident key points), `valid_pixels`, `total_pixels`, plus the `quality` confidence and the `summary_file` path
+- **AccuracyAnalysis**: Statistical metrics: `mean_x`, `mean_y`, `std_x`, `std_y`, `ce90`, `ce95`, `ce` (circular error by configured level, e.g. `{90.0: …, 95.0: …, 99.7: …}`), `rmse`, `min_error`, `max_error`, `std_dev` (standard deviation of the error), `num_points` (confident key points), `valid_pixels`, `total_pixels`, plus the `quality` confidence and the `summary_file` path
 - **ReportPaths**: Generated visualization and product file paths
 
 ## Configuration
@@ -482,6 +483,13 @@ Refer to section [KLT param leverage](#klt-param-leverage) for details
   -1 to 1. `null` (default) for no ZNCC selection. ZNCC is not computed when a large shift was
   applied: the statistics then use `confidence_threshold` only, with a warning. Not to be
   confused with `plot_configuration.coverage.zncc_threshold`, which only draws a contour.
+- `ce_levels`: Circular error levels to compute and report, in percent, each strictly between 0
+  and 100 (`[90, 95]` by default). CE<sub>p</sub> is the radius of the circle holding p % of
+  the displacements of the key points the statistics use. Each level gets a `ce<p>` key in
+  `summary.json` (`ce99.7` for 99.7), a line in the console summary, a row in the HTML report,
+  and a circle, a radial error marker and a text line in the circular error plot. `ce90` and
+  `ce95` are always in `summary.json`. Overridden by `--ce-levels`. See the
+  [settings cookbook](https://telespazio-tim.github.io/karios/cookbook/config.html#ce-levels).
 
 #### `processing_configuration.image_downsampling`
 
@@ -560,7 +568,7 @@ KARIOS generates several types of outputs:
 
 - **CSV file**: Key points with dx/dy deviations and confidence scores (see [CSV Output section](#csv-output))
 - **correl_res.txt**: Summary statistics (RMSE, min/max error, standard deviation, CE90, CE95, number of key points)
-- **summary.json**: Statistics (mean, standard deviation, CE90, CE95, valid pixels) and the matching confidence, machine readable (see [Matching Confidence section](#matching-confidence))
+- **summary.json**: Statistics (mean, standard deviation, CE90, CE95 and the other configured `ce_levels`, valid pixels) and the matching confidence, machine readable (see [Matching Confidence section](#matching-confidence))
 
 #### Visualizations
 
@@ -618,7 +626,7 @@ A scene only partly related to the reference, half of it say, can still be rated
 
 ### summary.json
 
-Written next to `correl_res.txt`, with the statistics of the console summary (mean and standard deviation in pixels, CE90 and CE95 in the image CRS unit when it has a pixel size, in pixels otherwise) and the [matching confidence](#matching-confidence):
+Written next to `correl_res.txt`, with the statistics of the console summary (mean and standard deviation in pixels, CE90, CE95 and the other configured `ce_levels` in the image CRS unit when it has a pixel size, in pixels otherwise) and the [matching confidence](#matching-confidence):
 
 ```json
 {

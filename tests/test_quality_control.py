@@ -175,7 +175,7 @@ def _texture(seed, size=400):
     return ((image - image.min()) / (image.max() - image.min()) * 4000 + 100).astype(np.uint16)
 
 
-def _api(out_dir):
+def _api(out_dir, ce_levels=None):
     runtime_config = RuntimeConfiguration(
         output_directory=out_dir,
         pixel_size=None,
@@ -186,13 +186,16 @@ def _api(out_dir):
         dem_description=None,
         enable_large_shift_detection=False,
     )
-    return KariosAPI(ProcessingConfiguration.from_file(CONFIG_FILE), runtime_config)
+    config = ProcessingConfiguration.from_file(CONFIG_FILE)
+    if ce_levels is not None:
+        config.accuracy_analysis_configuration.ce_levels = ce_levels
+    return KariosAPI(config, runtime_config)
 
 
-def _analyze(tmp_path, ref, mon):
+def _analyze(tmp_path, ref, mon, ce_levels=None):
     _write_raster(tmp_path / "ref.tif", ref)
     _write_raster(tmp_path / "mon.tif", mon)
-    api = _api(tmp_path / "out")
+    api = _api(tmp_path / "out", ce_levels)
     match = api.match_images(tmp_path / "mon.tif", tmp_path / "ref.tif")
     return match, api.analyze_accuracy(match)
 
@@ -211,6 +214,34 @@ def test_related_pair_is_reliable(tmp_path):
     assert summary["quality"]["verdict"] == RELIABLE
     assert summary["statistics"]["ce90"] == pytest.approx(accuracy.ce90)
     assert summary["matched_points"] == len(match.points)
+    # default levels: the statistics keys of previous versions
+    assert list(summary["statistics"]) == [
+        "num_points",
+        "mean_x",
+        "mean_y",
+        "std_x",
+        "std_y",
+        "ce90",
+        "ce95",
+    ]
+    assert accuracy.ce == {90.0: accuracy.ce90, 95.0: accuracy.ce95}
+
+
+def test_summary_reports_each_configured_ce_level(tmp_path):
+    ref = _texture(1)
+    mon = np.roll(np.roll(ref, 1, axis=0), 2, axis=1)
+
+    _, accuracy = _analyze(tmp_path, ref, mon, ce_levels=[50.0, 95.0, 99.7])
+
+    assert list(accuracy.ce) == [50.0, 95.0, 99.7]
+    assert accuracy.ce[50.0] <= accuracy.ce[95.0] <= accuracy.ce[99.7]
+    assert accuracy.ce[95.0] == accuracy.ce95
+    statistics = json.loads(Path(accuracy.summary_file).read_text(encoding="utf-8"))["statistics"]
+    # ce90 and ce95 are always there, for the tools that read them
+    assert statistics["ce90"] == pytest.approx(accuracy.ce90)
+    assert statistics["ce50"] == pytest.approx(accuracy.ce[50.0])
+    assert statistics["ce95"] == pytest.approx(accuracy.ce95)
+    assert statistics["ce99.7"] == pytest.approx(accuracy.ce[99.7])
 
 
 def test_unrelated_pair_is_unreliable(tmp_path):
@@ -225,7 +256,7 @@ def test_no_confident_point_does_not_crash(tmp_path, monkeypatch):
     """Without any key point above the threshold, the statistics are undefined, not an error."""
     _write_raster(tmp_path / "ref.tif", _texture(1, size=100))
     _write_raster(tmp_path / "mon.tif", _texture(1, size=100))
-    api = _api(tmp_path / "out")
+    api = _api(tmp_path / "out", ce_levels=[90.0, 99.7])
     match = api.match_images(tmp_path / "mon.tif", tmp_path / "ref.tif")
     match.points["score"] = 0.0
 
@@ -235,3 +266,4 @@ def test_no_confident_point_does_not_crash(tmp_path, monkeypatch):
     assert math.isnan(accuracy.ce90) and math.isnan(accuracy.mean_x)
     summary = json.loads(Path(accuracy.summary_file).read_text(encoding="utf-8"))
     assert summary["statistics"]["ce90"] is None
+    assert summary["statistics"]["ce99.7"] is None

@@ -97,6 +97,7 @@ def generator_fixture(tmp_path):
     accuracy_analysis.std_y = 0.02
     accuracy_analysis.ce90 = 0.5
     accuracy_analysis.ce95 = 0.6
+    accuracy_analysis.ce = {90.0: 0.5, 95.0: 0.6}
     accuracy_analysis.quality = QualityControl(
         0.04, "unreliable", 20000, 700, 250, 0.035, 0.03, 0.05, ["median ZNCC 0.03 <low>"]
     )
@@ -286,6 +287,42 @@ def test_summary_shows_the_matching_confidence(generator, tmp_path):
     assert "<li>median ZNCC 0.03 &lt;low&gt;</li>" in page
     assert "3.5 %" in page
     assert "(700 / 20000 corners)" in page
+
+
+def test_summary_shows_ce90_and_ce95_by_default(generator, tmp_path):
+    generator.generate()
+
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "<tr><th>CE90</th><td>0.500</td></tr>" in page
+    assert "<tr><th>CE95</th><td>0.600</td></tr>" in page
+    assert "CE99.7" not in page
+
+
+def test_summary_shows_a_row_per_ce_level(generator, tmp_path):
+    generator.accuracy_analysis.ce = {50.0: 0.2, 90.0: 0.5, 99.7: 1.25}
+
+    generator.generate()
+
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    rows = [
+        "<tr><th>CE50</th><td>0.200</td></tr>",
+        "<tr><th>CE90</th><td>0.500</td></tr>",
+        "<tr><th>CE99.7</th><td>1.250</td></tr>",
+    ]
+    positions = [page.index(row) for row in rows]
+    assert positions == sorted(positions)
+    assert "<th>CE95</th>" not in page
+
+
+def test_summary_without_ce_dict_falls_back_to_ce90_and_ce95(generator, tmp_path):
+    """An AccuracyAnalysis built without ce (older callers) still shows CE90 and CE95."""
+    generator.accuracy_analysis.ce = {}
+
+    generator.generate()
+
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "<tr><th>CE90</th><td>0.500</td></tr>" in page
+    assert "<tr><th>CE95</th><td>0.600</td></tr>" in page
 
 
 def test_summary_without_assessment_says_so(generator, tmp_path):
